@@ -203,6 +203,8 @@ sesji (`m_autoNames`). Pierwszy człon to krótka nazwa typu (Screen / Window / 
 - NDI 6 Tools i OBS są zainstalowane; `ffmpeg` / `ffprobe` w `D:\VideoTools\ffmpeg`.
 - Program startuje zmaksymalizowany; uruchomienia z argumentami testowymi mają stałe okno 1600×900 (zrzuty).
 - Paczka (`package.ps1`) pomija wtyczki GPL z instalacji GStreamera — nie dodawaj zależności od `x264enc` / `x265enc`.
+  Licencje: `THIRD-PARTY-NOTICES.md` + folder `licenses\` (składa `package.ps1`). Po zmianie wersji Qt / GStreamera
+  popraw numery i linki w notatkach i README.
 - Budowanie: `scripts\build.ps1` (komunikat „'vswhere.exe' is not recognized” jest nieszkodliwy).
 - Wydajność: 8 × 720p25 nagrywanych = ok. 2,3 rdzenia; 16 kanałów jest blisko granicy tej maszyny.
   **Mierz to po zmianach w torze sygnału** (patrz pułapka 7.6).

@@ -4,6 +4,9 @@ Numeracja: 0.1, 0.2, … (plan wersji: `instrukcja_koncowa.md`, rozdz. 6).
 
 ## 3.5
 
+- **Licencje bibliotek w paczce** (dodane 2026-11-30): `THIRD-PARTY-NOTICES.md` z wersjami, licencjami i linkami do
+  źródeł, folder `licenses\` z tekstami licencji (Qt, GStreamer, FFmpeg, dav1d i pozostałe), `LICENSE.txt` programu,
+  informacja o LGPL w oknie About. Z paczki usunięto systemowy `icuuc.dll`.
 - **Skróty klawiszowe z edycją**: Settings → **Keyboard shortcuts**. Lista 32 działań (transport kanału aktywnego i
   zaznaczonych, zaznaczanie, listy kanałów, widoki, odsłuch, okna); wybierz działanie, kliknij pole i naciśnij nową
   kombinację, **Remove shortcut** usuwa skrót, **Reset all to default** przywraca domyślne. Jedna kombinacja — jedno

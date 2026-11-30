@@ -31,11 +31,35 @@ $scanner = Get-ChildItem $gst -Recurse -Filter 'gst-plugin-scanner.exe' | Select
 if ($scanner) { Copy-Item $scanner.FullName $dist }
 if (Test-Path "$gst\lib\gio\modules") { Copy-Item "$gst\lib\gio\modules\*.dll" "$dist\gio\modules" }
 
-# Paczka ma zawierac tylko skladniki na licencjach LGPL / BSD / MIT. Wtyczki GPL z instalacji GStreamera nie sa programowi
+# Paczka ma zawierac tylko skladniki na licencjach LGPL / BSD / MIT / MPL / Apache (THIRD-PARTY-NOTICES.md; biblioteki
+# uruchomieniowe GCC maja wyjatek runtime). Wtyczki GPL z instalacji GStreamera nie sa programowi
 # potrzebne (enkodery: NVENC, Quick Sync, AMF, Media Foundation, OpenH264), wiec nie trafiaja do paczki.
 $gpl = 'gsta52dec.dll', 'gstdtsdec.dll', 'gstdvdread.dll', 'gstresindvd.dll', 'gstx264.dll', 'gstx265.dll'
 foreach ($f in $gpl) { Remove-Item "$dist\gstreamer-1.0\$f" -ErrorAction SilentlyContinue }
 foreach ($f in 'x264-*.dll', 'x265.dll', 'dca-*.dll', 'dvdread-*.dll', 'dvdnav-*.dll', 'a52-*.dll') { Remove-Item "$dist\$f" -ErrorAction SilentlyContinue }
+# windeployqt kopiuje systemowy ICU (od Windows 10 1903 jest w systemie) - nie rozprowadzamy plikow Windows
+Remove-Item "$dist\icuuc.dll" -ErrorAction SilentlyContinue
+
+Copy-Item "$root\LICENSE" "$dist\LICENSE.txt"
+
+# Licencje bibliotek (THIRD-PARTY-NOTICES.md): teksty LGPL/GPL 3.0 i spis skladnikow Qt, pliki licencji z instalacji
+# GStreamera bez skladnikow, ktorych nie ma w paczce (GPL) i bez licencji narzedzi (podfoldery "bins").
+Copy-Item "$root\THIRD-PARTY-NOTICES.md" $dist
+New-Item -ItemType Directory -Force "$dist\licenses\qt", "$dist\licenses\gstreamer" | Out-Null
+Copy-Item "$root\licenses\*.txt" "$dist\licenses"
+Copy-Item "$root\licenses\*.txt" "$dist\licenses\qt"
+foreach ($m in 'qtbase', 'qtsvg') { Copy-Item (Get-ChildItem "$qt\sbom" -Filter "$m-*.spdx" | Where-Object Name -notlike '*source*').FullName "$dist\licenses\qt" }
+$skip = 'x264', 'x265', 'a52dec', 'libdca', 'libdvdnav', 'libdvdread', 'pkg-config'
+foreach ($d in Get-ChildItem "$gst\share\licenses" -Directory | Where-Object Name -notin $skip) {
+    $files = @(Get-ChildItem $d.FullName -File)
+    if (-not $files.Count) { continue }
+    New-Item -ItemType Directory -Force "$dist\licenses\gstreamer\$($d.Name)" | Out-Null
+    Copy-Item $files.FullName "$dist\licenses\gstreamer\$($d.Name)"
+}
+Copy-Item "$gst\share\versions.txt" "$dist\licenses\gstreamer"
+foreach ($need in 'qt\LGPL-3.0.txt', 'gstreamer\ffmpeg', 'gstreamer\gstreamer-1.0', 'gstreamer\dav1d') {
+    if (-not (Test-Path "$dist\licenses\$need")) { throw "Brak licencji w paczce: $need" }
+}
 
 # Zdalne sterowanie: dokumentacja i modul Bitfocus Companion (paczka powstaje poleceniem npm run package w companion\isorecorder)
 New-Item -ItemType Directory -Force "$dist\docs", "$dist\companion" | Out-Null

@@ -230,9 +230,23 @@ The other project documents are written in Polish:
 
 ISO Recorder is released under the [MIT License](LICENSE).
 
-The binary packages include [Qt](https://www.qt.io/) and [GStreamer](https://gstreamer.freedesktop.org/) with its
-plugins, which are distributed under the LGPL; only LGPL-, BSD- and MIT-licensed components are shipped. NDI is a
-registered trademark of Vizrt NDI AB. SRT MiniServer is a product of its respective owner.
+The bundled libraries keep their own licences.
+
+## Third-party components
+
+The Windows packages contain unmodified libraries as separate DLL files, which you may replace with your own builds:
+
+| Component | Licence |
+|---|---|
+| [Qt](https://www.qt.io/) 6.10.3 | LGPL 3.0 |
+| [GStreamer](https://gstreamer.freedesktop.org/) 1.28.8 and its plugins | LGPL 2.0 / 2.1 or later (some plugins MPL 2.0, MIT or BSD) |
+| [FFmpeg](https://ffmpeg.org/) 7.1 libraries | LGPL 2.1 or later, built without GPL and non-free parts |
+| [dav1d](https://code.videolan.org/videolan/dav1d) | BSD 2-Clause |
+
+Source code links and the list of the other libraries are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The full
+licence texts are in the `licenses` folder of the installed program and of the ZIP. GPL plugins are not included, and
+neither is the NDI runtime. NDI is a registered trademark of Vizrt NDI AB. SRT MiniServer is a product of its
+respective owner.
 
 ## Authors
 

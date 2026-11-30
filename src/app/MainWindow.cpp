@@ -269,8 +269,10 @@ QWidget* MainWindow::buildHeader() {
     menu->addAction(T("Diagnostics…"), this, &MainWindow::showDiagnostics);
     menu->addAction(T("About"), this, [this] {
         QMessageBox::about(this, QStringLiteral("ISO Recorder"),
-                           QStringLiteral("ISO Recorder %1\n%2\n\n%3: Studio Krause + Claude Fable 5.2\n\nQt %4 · GStreamer")
-                               .arg(QLatin1String(APP_VERSION), T("Multi-channel video recorder."), T("Author"), QLatin1String(qVersion())));
+                           QStringLiteral("ISO Recorder %1\n%2\n\n%3: Studio Krause + Claude Fable 5.2\n\nQt %4 · GStreamer · FFmpeg · dav1d\n%5\n\n%6")
+                               .arg(QLatin1String(APP_VERSION), T("Multi-channel video recorder."), T("Author"), QLatin1String(qVersion()),
+                                    T("Qt, GStreamer and FFmpeg are used under the LGPL. Licences and sources: THIRD-PARTY-NOTICES.md in the program folder."),
+                                    T("NDI® is a registered trademark of Vizrt NDI AB.")));
     });
     menuBtn->setMenu(menu);
     // dostep do folderow z nagraniami: jeden folder otwiera sie od razu, przy kilku - lista do wyboru
