@@ -768,9 +768,11 @@ QList<ShortcutMap::Action> MainWindow::shortcutActions() {
     add("loadList", T("Load list…"), key("Ctrl+O"));
     add("saveList", T("Save list"), key("Ctrl+S"));
     add("saveAs", T("Save as…"), key("Ctrl+Shift+S"));
-    for (int n : {2, 3, 4}) list.append({QStringLiteral("view%1").arg(n), T("View") + QStringLiteral(" %1×%1").arg(n), {}});
-    add("view28", T("View") + QStringLiteral(" 2+8"));
-    add("viewList", T("View") + QStringLiteral(" ") + T("List"));
+    add("view2", T("View") + QStringLiteral(" 2×2"), key("Ctrl+1"));
+    add("view3", T("View") + QStringLiteral(" 3×3"), key("Ctrl+2"));
+    add("view4", T("View") + QStringLiteral(" 4×4"), key("Ctrl+3"));
+    add("view28", T("View") + QStringLiteral(" 2+8"), key("Ctrl+4"));
+    add("viewList", T("View") + QStringLiteral(" ") + T("List"), key("Ctrl+5"));
     add("recordings", T("Open the recordings folder"));
     add("disks", T("Disks…"));
     add("settings", T("Settings…"));
@@ -870,6 +872,13 @@ int MainWindow::keysSelfTest(QString* report) {
     check(QStringLiteral("strzalka: nastepny kanal"), m_mgr->active() == m_mgr->channels().at(1));
     press("Left");
     check(QStringLiteral("strzalka: poprzedni kanal"), m_mgr->active() == m_mgr->channels().at(0));
+    const int before = m_view;
+    const struct { const char* key; int view; } views[] = {{"Ctrl+1", 2}, {"Ctrl+2", 3}, {"Ctrl+3", 4}, {"Ctrl+4", 10}, {"Ctrl+5", 0}};
+    for (const auto& v : views) {
+        press(v.key);
+        check(QStringLiteral("%1 przelacza widok na %2").arg(QLatin1String(v.key)).arg(v.view), m_view == v.view);
+    }
+    setView(before);
     // zmiana przypisania: nowy klawisz dziala, stary nie; klawisz zabrany innemu dzialaniu
     const QStringList lost = m_keys.assign(QStringLiteral("selectAll"), QKeySequence(Qt::Key_F5));
     press("Ctrl+Shift+A");

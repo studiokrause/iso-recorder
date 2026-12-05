@@ -10,6 +10,8 @@ Numeracja: 0.1, 0.2, … (plan wersji: `instrukcja_koncowa.md`, rozdz. 6).
   z kanału duży kafel.
 - Widok 2+8 jest też w zdalnym sterowaniu: OSC `/isorec/view/2+8`, MIDI (nowe polecenie nr 91, domyślnie nuta 91),
   skróty klawiszowe i moduł Companion 3.6 (nowy preset).
+- Domyślne skróty widoków: `Ctrl+1` 2×2, `Ctrl+2` 3×3, `Ctrl+3` 4×4, `Ctrl+4` 2+8, `Ctrl+5` lista (dodane po wydaniu
+  3.6 bez zmiany numeru; można je zmienić w Settings).
 - Nowe README (po angielsku) ze zrzutami wszystkich widoków.
 - **Naprawione (błąd był też w 3.5):** na kanale z wejściem SRT włączenie wyjścia na żywo (NDI albo SRT) potrafiło po
   2–3 s zgubić sygnał wejściowy bez powrotu. Sprawdzone z lokalnym nadajnikiem testowym: przed poprawką 6 utrat na

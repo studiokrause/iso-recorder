@@ -189,8 +189,25 @@ using a dedicated gateway.
   locked while recording.
 - Channel lists saved to and loaded from files; default container, codec, encoder, resolution and frame rate for new channels.
 - **Editable keyboard shortcuts** (Settings → Keyboard shortcuts). Defaults: `R` record, `P` pause, `S` stop, `X`
-  split, `Ctrl+A` select all, `Ctrl+S` save the list, arrow keys change the active channel. Actions on the selected
-  channels, views, listening and the windows can get keys of their own. Double-click a picture for the full-size preview.
+  split, `Ctrl+A` select all, `Ctrl+S` save the list, arrow keys change the active channel, `Ctrl+1`…`Ctrl+5` switch the
+  view (2×2, 3×3, 4×4, 2+8, list). Actions on the selected channels, listening and the windows can get keys of their own. Double-click a picture for the full-size preview.
+
+## Companion software: ISO GrowingPlayer
+
+[**ISO GrowingPlayer**](https://github.com/studiokrause/iso-growingplayer) is a free replay player for recordings that
+are **still being written**. Point it at the recording folder of ISO Recorder and it plays every file a few seconds
+behind the live recording — on the same computer or from a shared folder.
+
+- A list of recordings with their start time and a playable length that grows live.
+- Scrubbing, speed from 0% to 200%, A/B points, "mark the last N seconds" and a playlist of highlights.
+- A second, independent playlist player and two separate **NDI** outputs.
+- OSC, MIDI and Stream Deck (Bitfocus Companion) control.
+
+**Recording settings:** use MKV or MPEG‑TS, or MP4 / MOV with the *growing file* option — an ordinary MP4 / MOV can only
+be read after the recording is closed. The `.json` sidecar written by ISO Recorder gives the player the channel names,
+the exact start times, pauses and the order of split parts.
+
+[Download ISO GrowingPlayer](https://github.com/studiokrause/iso-growingplayer/releases/latest)
 
 ## Testing
 
