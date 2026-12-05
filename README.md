@@ -28,7 +28,7 @@ post-production.
   - [Channel lists, settings, languages](docs/User-Guide.md#channel-lists-settings-and-languages)
   - [Fault tolerance and crash recovery](docs/User-Guide.md#fault-tolerance-and-crash-recovery)
 
-[MIT License](LICENSE) · [Changelog / version history](CHANGELOG.md) (in Polish)
+[MIT License](LICENSE) · [Changelog / version history](CHANGELOG.md)
 
 [Source code and building](#building-from-source)
 
@@ -306,7 +306,7 @@ neither is the NDI runtime. NDI is a registered trademark of Vizrt NDI AB.
 
 ## Changelog and project documents
 
-- [CHANGELOG.md](CHANGELOG.md) — version history (in Polish),
+- [CHANGELOG.md](CHANGELOG.md) — version history,
 - [instrukcja_koncowa.md](instrukcja_koncowa.md) — specification and how the mechanisms work (in Polish),
 - [AGENTS.md](AGENTS.md) — project state, working rules and known limits (in Polish).
 

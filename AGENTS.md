@@ -20,7 +20,7 @@ z tłumaczeniami PL, DE, ES, IT, FR.
 | `rozmowa.md` | krytyka pierwotnej specyfikacji przez inny model (tło) |
 | `README.md` | opis programu dla GitHuba — **w całości po angielsku** (decyzja właściciela) |
 | `docs/User-Guide.md`, `docs/Remote-Control.md` | instrukcja użytkownika i zdalne sterowanie (po angielsku); aktualizuj przy każdej zmianie funkcji |
-| `CHANGELOG.md` | historia wersji po polsku, pisana dla użytkownika |
+| `CHANGELOG.md` | historia wersji po angielsku (od 2026-12-05), pisana dla użytkownika |
 | `mockup/`, `interfejs.png` | wzorzec wyglądu |
 | `docs/zrzut_<wersja>.png` | zrzut okna na każdą wersję |
 
