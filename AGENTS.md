@@ -19,16 +19,17 @@ z tłumaczeniami PL, DE, ES, IT, FR.
 | `instrukcja.md` | pierwotna specyfikacja (tło, pełna lista funkcji docelowych) |
 | `rozmowa.md` | krytyka pierwotnej specyfikacji przez inny model (tło) |
 | `README.md` | opis programu dla GitHuba — **w całości po angielsku** (decyzja właściciela) |
+| `docs/User-Guide.md`, `docs/Remote-Control.md` | instrukcja użytkownika i zdalne sterowanie (po angielsku); aktualizuj przy każdej zmianie funkcji |
 | `CHANGELOG.md` | historia wersji po polsku, pisana dla użytkownika |
 | `mockup/`, `interfejs.png` | wzorzec wyglądu |
 | `docs/zrzut_<wersja>.png` | zrzut okna na każdą wersję |
 
-## 3. Co działa (3.5)
+## 3. Co działa (3.6)
 
 - **Wejścia**: generator testowy, ekran i pojedyncze okno (`d3d11screencapturesrc`), kamera z wyborem rozmiaru obrazu
   (`mfvideosrc`), SRT, RTSP i NDI (`fallbacksrc`; NDI: lista źródeł z sieci w polu Device); dźwięk: sygnał testowy, cisza, dźwięk systemowy (loopback) i wejścia
   WASAPI, z regulacją głośności.
-- **Nagrywanie**: H.264 + AAC do MKV lub MPEG‑TS; enkoder wybierany próbą (NVENC → Quick Sync → AMF → MF → OpenH264);
+- **Nagrywanie**: H.264, H.265, AV1 i ProRes + AAC do MKV, MPEG‑TS, MP4 i MOV (także rosnące); enkoder wybierany próbą (NVENC → Quick Sync → AMF → MF → OpenH264);
   split ręczny i automatyczny; pauza w tym samym pliku; plik opisu `.json` obok nagrania.
 - **Grupa kanałów**: wspólna chwila startu, pauzy i stopu (dokładność do jednej klatki).
 - **Zdalne sterowanie (3.5)**: `src/app/RemoteControl.*` (OSC UDP przez QUdpSocket, MIDI przez winmm, jeden wykonawca poleceń

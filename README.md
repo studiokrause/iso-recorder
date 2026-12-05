@@ -12,10 +12,47 @@ post-production.
 
 *The 2+8 multiview (new in 3.6) with recording, pause, NDI output and a second recording folder.*
 
-[**Download the latest release**](https://github.com/studiokrause/iso-recorder/releases/latest) ·
-[Version history](CHANGELOG.md) · [MIT License](LICENSE)
+- **[Download — latest release](https://github.com/studiokrause/iso-recorder/releases/latest)**
+- **[Documentation — user guide](docs/User-Guide.md)**
+  - [Quick start](docs/User-Guide.md#quick-start)
+  - [Views: 2×2, 3×3, 4×4, 2+8, list](docs/User-Guide.md#views-and-the-window)
+  - [Inputs](docs/User-Guide.md#inputs)
+  - [Recording and encoding](docs/User-Guide.md#recording-and-encoding)
+  - [Multiple recording locations](docs/User-Guide.md#multiple-recording-locations)
+  - [Scheduler](docs/User-Guide.md#scheduler) · [Live output](docs/User-Guide.md#live-output) · [Audio](docs/User-Guide.md#audio-and-monitoring)
+  - **[Control](docs/User-Guide.md#control):**
+    - **[Keyboard](docs/User-Guide.md#keyboard)**
+    - **[OSC](docs/Remote-Control.md#osc)**
+    - **[Bitfocus Companion / Stream Deck](docs/Remote-Control.md#stream-deck-and-bitfocus-companion)**
+    - **[MIDI](docs/Remote-Control.md#midi)**
+  - [Channel lists, settings, languages](docs/User-Guide.md#channel-lists-settings-and-languages)
+  - [Fault tolerance and crash recovery](docs/User-Guide.md#fault-tolerance-and-crash-recovery)
+
+[MIT License](LICENSE) · [Changelog / version history](CHANGELOG.md) (in Polish)
+
+[Source code and building](#building-from-source)
+
+## Contents
+
+- [Screenshots](#screenshots)
+- [Why ISO Recorder](#why-iso-recorder)
+- [At a glance](#at-a-glance)
+- [Features](#features)
+  - [Ingest](#ingest) · [Recording](#recording) · [Multiple recording locations](#multiple-recording-locations) · [Scheduler](#scheduler) · [Live output](#live-output) · [Fault tolerance](#fault-tolerance) · [Remote control](#remote-control) · [Views and interface](#views-and-interface)
+- [Companion software: ISO GrowingPlayer](#companion-software-iso-growingplayer)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Testing](#testing)
+- [License](#license)
+  - [Third-party components](#third-party-components)
+- [Changelog and project documents](#changelog-and-project-documents)
+- [Building from source](#building-from-source)
+- [Authors](#authors)
 
 ## Screenshots
+
+The program has five views: **2×2, 3×3, 4×4, 2+8** (the picture at the top of this page) and **list**.
 
 ![Slideshow: 2×2, 3×3, 4×4 and list view](docs/screens/carousel.webp)
 
@@ -80,30 +117,9 @@ tab → list view.* Open a still below to look at it in full size.
 | **Encoders** | NVIDIA NVENC, Intel Quick Sync, AMD AMF, Media Foundation; software fallback |
 | **Audio** | embedded audio of the source, WASAPI inputs and loopback; AAC; peak meters; monitoring on a chosen sound card |
 | **Live output** | NDI or SRT per channel, in parallel with recording |
-| **Control** | group REC / PAUSE / STOP / SPLIT on a common clock, scheduler, keyboard shortcuts |
+| **Control** | group REC / PAUSE / STOP / SPLIT on a common clock, scheduler, keyboard, OSC, MIDI, Bitfocus Companion |
 | **Resilience** | automatic reconnection, signal-loss policies, redundant recording, spare volume, crash recovery |
 | **Interface** | multiview 2×2 / 3×3 / 4×4 / 2+8, list view, full-size preview; English, Polish, German, Spanish, Italian, French |
-
-## Coming from SRT MiniServer?
-
-ISO Recorder covers the same core gateway workflow: up to 16 SRT inputs in caller or listener mode, decoded, monitored
-on a multiview and handed on to NDI — so remote contribution feeds become NDI sources for vMix, OBS, TriCaster or any
-other NDI-aware switcher.
-
-On top of that it is a recorder and works with far more than SRT:
-
-- **ISO recording** of every channel, with pause / resume, manual and automatic file splitting and a sidecar file for
-  conforming in the edit,
-- **more ingest formats**: RTSP, NDI, WebRTC (WHEP), DeckLink, cameras, screen and window capture,
-- **stream copy**: an SRT or RTSP stream written to disk as received, without a generation loss,
-- **scheduler** with starts on the planned second,
-- **redundant recording** to two volumes and automatic switch-over to a spare volume,
-- **SRT output** next to NDI.
-
-What it does not do: SDI output, RTMP / HLS / UDP multicast outputs and audio channel routing. If you need those, keep
-using a dedicated gateway.
-
-*ISO Recorder is an independent open-source project and is not affiliated with the makers of SRT MiniServer.*
 
 ## Features
 
@@ -136,6 +152,14 @@ using a dedicated gateway.
 - **Sidecar `.json`** next to every recording: clock time of the first and last frame, parts, pauses and signal losses.
 - File-name templates with session, channel, index, source, date, time and part number.
 
+### Multiple recording locations
+
+- **A folder per channel**, so channels can be spread over several disks.
+- **Redundant recording**: the same recording written to two folders at once. A failure of the second volume does not
+  stop the recording on the main one.
+- **Spare volume**: when free space on the main volume drops below a set limit, the recording continues in a second
+  folder as a new file part, without losing a frame.
+
 ### Scheduler
 
 - Recording rules per channel: weekly on chosen days or once on a chosen date, optionally with a new file part every
@@ -153,16 +177,12 @@ using a dedicated gateway.
 - Any channel can be sent out as **NDI** or **SRT** (MPEG‑TS, H.264 + AAC, caller or listener) while it is recorded —
   or without recording at all. The output can be switched on and off during a recording.
 
-### Fault tolerance and redundancy
+### Fault tolerance
 
 - **Signal loss** on a network source: keep recording with a slate (last frame, then black), pause, or start a new
   file part — selectable per channel. The source reconnects by itself.
 - A failed local source is restarted automatically and an interrupted recording resumes in a new file; a
   "Reconnect source" button handles devices that hang.
-- **Redundant recording**: the same recording written to two folders at once. A failure of the second volume does not
-  stop the recording on the main one.
-- **Spare volume**: when free space on the main volume drops below a set limit, the recording continues in a second
-  folder as a new file part, without losing a frame.
 - **Crash recovery**: recordings interrupted by a program or power failure are detected at the next start and the
   interrupted MKV part is rewritten with its duration and index.
 - Free-space watch per volume with a time-remaining estimate, a write-speed test, a controlled stop before a volume
@@ -175,13 +195,14 @@ using a dedicated gateway.
   select all / none / invert, and the view (2×2, 3×3, 4×4, 2+8, list). Status comes back as standard `/isorec/...` paths.
 - **MIDI** with **MIDI learn**: a list of all commands in Settings, assign any note or controller to each; button lights are sent back to the controller.
 - **Stream Deck** through a **Bitfocus Companion** module (included): actions, feedbacks, variables and ready-made button presets.
+- **Keyboard**: editable shortcuts for transport, selection, lists and views ([default keys](docs/User-Guide.md#keyboard)).
 - Full reference: [docs/Remote-Control.md](docs/Remote-Control.md).
 
-### Interface
+### Views and interface
 
-- Multiview with tally-style borders, audio meters, recording time and live-output markers, in four layouts:
+- Multiview with tally-style borders, audio meters, recording time and live-output markers, in four grid layouts:
   **2×2**, **3×3**, **4×4** and **2+8** (two large pictures on top, eight small ones below; further channels follow in
-  rows of four).
+  rows of four), plus the list view.
 - **Drag and drop** a tile or a list row to reorder the channels, in every layout — in 2+8 the first two places are the
   large ones.
 - List view with sortable columns; full-size preview of any channel.
@@ -208,27 +229,6 @@ be read after the recording is closed. The `.json` sidecar written by ISO Record
 the exact start times, pauses and the order of split parts.
 
 [Download ISO GrowingPlayer](https://github.com/studiokrause/iso-growingplayer/releases/latest)
-
-## Testing
-
-The repository contains the test suite that every release has to pass (`tests\`, PowerShell + `ffprobe`). It drives the
-real program against real senders rather than mocks:
-
-| Area | What is exercised |
-|---|---|
-| Recording | 1–16 channels, pause, split, split to folder, auto-split; frame counts and A/V alignment checked in the files |
-| Group sync | common start, pause and stop for 16 channels, compared on the shared clock |
-| Network ingest | SRT, RTSP, NDI and WebRTC senders stopped and restarted mid-recording; all three signal-loss policies |
-| Stream copy | file compared with the incoming stream: codec, bitrate, key-frame starts, continuous time stamps |
-| Codecs and containers | every allowed codec × container pair, plus ProRes 1080p in real time |
-| Scheduler | start on the planned second, split, late start, live output inside the window; daylight-saving maths |
-| Redundancy | two-folder recording, failure of the second folder, switch to the spare volume |
-| Crash recovery | the program is killed mid-recording, then the files are repaired and verified |
-| Live output | SRT and NDI outputs received and checked while recording |
-
-NDI ingest was additionally verified with live NDI and NDI|HX sources on a local network, and SRT ingest with an
-external SRT sender. DeckLink input and
-the NVENC / AMF encoders for H.265 and AV1 have not been run on hardware yet.
 
 ## Requirements
 
@@ -262,27 +262,26 @@ empty list.
    them together.
 4. **SAVE** stores the channel list in a file — the program reopens it at the next start.
 
-## Building from source
+## Testing
 
-You need Visual Studio Build Tools (C++ and CMake), Qt 6 in `C:\Qt\<version>\msvc*_64` and GStreamer 1.28 MSVC x64
-(runtime and development packages).
+The repository contains the test suite that every release has to pass (`tests\`, PowerShell + `ffprobe`). It drives the
+real program against real senders rather than mocks:
 
-```powershell
-scripts\build.ps1      # builds into build\
-scripts\run.ps1        # runs with the right paths
-scripts\package.ps1    # assembles a standalone package in dist\IsoRecorder\
-scripts\installer.ps1  # builds the installer from that package (needs Inno Setup 6)
-```
+| Area | What is exercised |
+|---|---|
+| Recording | 1–16 channels, pause, split, split to folder, auto-split; frame counts and A/V alignment checked in the files |
+| Group sync | common start, pause and stop for 16 channels, compared on the shared clock |
+| Network ingest | SRT, RTSP, NDI and WebRTC senders stopped and restarted mid-recording; all three signal-loss policies |
+| Stream copy | file compared with the incoming stream: codec, bitrate, key-frame starts, continuous time stamps |
+| Codecs and containers | every allowed codec × container pair, plus ProRes 1080p in real time |
+| Scheduler | start on the planned second, split, late start, live output inside the window; daylight-saving maths |
+| Redundancy | two-folder recording, failure of the second folder, switch to the spare volume |
+| Crash recovery | the program is killed mid-recording, then the files are repaired and verified |
+| Live output | SRT and NDI outputs received and checked while recording |
 
-## Documentation
-
-- [docs/Remote-Control.md](docs/Remote-Control.md) — OSC, MIDI and Stream Deck / Companion reference (English).
-
-The other project documents are written in Polish:
-
-- [CHANGELOG.md](CHANGELOG.md) — version history,
-- [instrukcja_koncowa.md](instrukcja_koncowa.md) — specification and how the mechanisms work,
-- [AGENTS.md](AGENTS.md) — project state, working rules and known limits.
+NDI ingest was additionally verified with live NDI and NDI|HX sources on a local network, and SRT ingest with an
+external SRT sender. DeckLink input and
+the NVENC / AMF encoders for H.265 and AV1 have not been run on hardware yet.
 
 ## License
 
@@ -290,7 +289,7 @@ ISO Recorder is released under the [MIT License](LICENSE).
 
 The bundled libraries keep their own licences.
 
-## Third-party components
+### Third-party components
 
 The Windows packages contain unmodified libraries as separate DLL files, which you may replace with your own builds:
 
@@ -303,8 +302,25 @@ The Windows packages contain unmodified libraries as separate DLL files, which y
 
 Source code links and the list of the other libraries are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The full
 licence texts are in the `licenses` folder of the installed program and of the ZIP. GPL plugins are not included, and
-neither is the NDI runtime. NDI is a registered trademark of Vizrt NDI AB. SRT MiniServer is a product of its
-respective owner.
+neither is the NDI runtime. NDI is a registered trademark of Vizrt NDI AB.
+
+## Changelog and project documents
+
+- [CHANGELOG.md](CHANGELOG.md) — version history (in Polish),
+- [instrukcja_koncowa.md](instrukcja_koncowa.md) — specification and how the mechanisms work (in Polish),
+- [AGENTS.md](AGENTS.md) — project state, working rules and known limits (in Polish).
+
+## Building from source
+
+You need Visual Studio Build Tools (C++ and CMake), Qt 6 in `C:\Qt\<version>\msvc*_64` and GStreamer 1.28 MSVC x64
+(runtime and development packages).
+
+```powershell
+scripts\build.ps1      # builds into build\
+scripts\run.ps1        # runs with the right paths
+scripts\package.ps1    # assembles a standalone package in dist\IsoRecorder\
+scripts\installer.ps1  # builds the installer from that package (needs Inno Setup 6)
+```
 
 ## Authors
 

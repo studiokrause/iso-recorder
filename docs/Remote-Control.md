@@ -205,7 +205,7 @@ Drag them from the **Presets** tab of the connection onto the Stream Deck page:
   brown when reconnecting, dark red on error; a press starts or stops the channel), **REC**, **STOP**, **PAUSE**, **SPLIT**
   (REC and PAUSE light up) and **SELECT** (green when selected).
 - **Selected channels** — REC / STOP / PAUSE / SPLIT of the selected channels; **SELECT ALL**, **INVERT SELECTION**, **SELECT NONE**, and a counter of the selected channels.
-- **View** — 2×2, 3×3, 4×4, LIST (the current view is green).
+- **View** — 2×2, 3×3, 4×4, 2+8, LIST (the current view is green).
 - **Status** — number of recording channels (`REC 3 / 8`, red when something records) and the program version.
 
 A typical 15-key Stream Deck page: row of tiles for channels 1–5, row of **SELECT** for them, and a row with

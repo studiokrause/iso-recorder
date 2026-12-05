@@ -1,0 +1,184 @@
+# ISO Recorder — User guide
+
+Version 3.6.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Views and the window](#views-and-the-window)
+- [Inputs](#inputs)
+- [Recording and encoding](#recording-and-encoding)
+- [Multiple recording locations](#multiple-recording-locations)
+- [Scheduler](#scheduler)
+- [Live output](#live-output)
+- [Audio and monitoring](#audio-and-monitoring)
+- [Control](#control)
+  - [Keyboard](#keyboard)
+  - [OSC](#osc)
+  - [Bitfocus Companion and Stream Deck](#bitfocus-companion-and-stream-deck)
+  - [MIDI](#midi)
+- [Channel lists, settings and languages](#channel-lists-settings-and-languages)
+- [Fault tolerance and crash recovery](#fault-tolerance-and-crash-recovery)
+
+## Quick start
+
+1. **ADD SOURCE** adds a channel. On the **Input** tab choose the input type and the device or address.
+2. On the **Output** tab set the recording folder, container, codec and bitrate; **Live output** is there too. The
+   **Scheduler** tab holds the recording rules of the channel.
+3. **REC** on a tile records one channel; select several channels and use the **Selected channels** panel to roll
+   them together.
+4. **SAVE** stores the channel list in a file; the program reopens it at the next start.
+
+If the program will not start with the last used channel list, hold **Shift** while launching it: it opens with an
+empty list.
+
+## Views and the window
+
+The **View** buttons in the header switch between five layouts:
+
+| View | What it shows | Default key |
+|---|---|---|
+| **2×2** | large tiles, four on screen | `Ctrl+1` |
+| **3×3** | nine tiles on screen | `Ctrl+2` |
+| **4×4** | all 16 channels | `Ctrl+3` |
+| **2+8** | two large pictures on top, eight small ones below; further channels follow in rows of four | `Ctrl+4` |
+| **List** | one row per channel with state, recording time, data rate, live output and audio | `Ctrl+5` |
+
+- **Order of channels**: drag a tile or a list row, in every layout. In 2+8 the first two places are the large ones.
+- **List view**: click a column title to sort the channels, click again to reverse.
+- **Full-size preview**: double-click a picture; it has its own REC / PAUSE / STOP / SPLIT buttons. `Esc` closes it.
+- **Inspector**: the **Input**, **Output** and **Scheduler** tabs of the active channel. Settings that must not change
+  during a take are locked while recording.
+- **Selection**: tick the box of a tile, Ctrl+click or Shift+click for a range; **ALL**, **NONE**, **INVERT**,
+  **DUPLICATE**, **REMOVE**.
+- **Header**: session name, recording time, time of day, disk space and time left, data rate, CPU, the
+  **Recordings** button (opens the recording folders) and the ☰ menu (lists, language, disks, settings, event log,
+  diagnostics).
+
+## Inputs
+
+| Input | Notes |
+|---|---|
+| **SRT** | caller or listener |
+| **RTSP** | UDP or TCP interleaved |
+| **NDI** | automatic source discovery; NDI and NDI\|HX. Needs NDI Tools or the NDI Runtime |
+| **WebRTC** | from a WHEP endpoint |
+| **Blackmagic DeckLink** | SDI / HDMI, video-mode detection, deinterlacing. Needs Desktop Video. *Not yet verified on hardware* |
+| **Camera** | UVC cameras and capture cards, selectable size and frame rate |
+| **Screen / window** | a whole screen or one window |
+| **Test generator** | bars, patterns, digital and analog clock, tone and ticks |
+| **None** | the channel stays in the list but is off |
+
+Every channel has its own video format (720p to 1080p, other aspect ratios are letterboxed) and frame rate
+(24, 25, 30, 50, 60 fps). **Reconnect source** restarts a device that hangs. Up to **16 channels**, each an
+independent pipeline.
+
+## Recording and encoding
+
+- **Codecs**: H.264, H.265 (HEVC), AV1, ProRes 422; audio AAC.
+- **Encoders**: NVIDIA NVENC, Intel Quick Sync, AMD AMF, Media Foundation, software fallback. **Auto** picks a hardware
+  encoder that passes a real test encode; you can force one per channel.
+- **Stream copy** (SRT and RTSP): the stream is written as it arrives, with the sender's codec, bitrate and time stamps
+  and no encoder load. Recording, a split and a resume
+  after a pause begin at the sender's next key frame; a signal loss closes the file.
+- **Containers**: MKV and MPEG‑TS stay readable after a crash; MP4 and MOV for editing programs that need them.
+  MPEG‑TS holds H.264 and H.265 only; ProRes needs MOV or MKV.
+- **Growing files**: MP4 / MOV written in 1-second fragments with the index first, so the file opens in the editing
+  program while it is still being recorded. After a crash such a file is often, but not always, readable.
+- **Pause and resume inside one file**, with a continuous timeline (when re-encoding).
+- **Splitting** on a key frame: by hand, every N minutes, every N GB, or into a new folder.
+- **Group transport**: REC, PAUSE, STOP and SPLIT act on all selected channels at the same instant, on one clock.
+- **Sidecar `.json`** next to every recording: time of the first and last frame, parts, pauses, signal losses.
+- **File names** from a template: `{session}`, `{channel}`, `{index}`, `{source}`, `{date}`, `{time}`, `{part}`
+  (`{index:02}` and `{part:03}` pad with zeros).
+- **Defaults for new channels** (folder, container, codec, encoder, bitrate, format) are set in **Settings**.
+  **Apply to selected channels** copies the Output settings of the active channel.
+
+## Multiple recording locations
+
+- **A folder per channel**: channels can be spread over any number of disks (**Output → Destination**).
+- **Record to both folders at once**: the same recording is written twice. A failure of the second volume does not stop
+  the main one.
+- **Spare folder**: when free space on the main disk falls below the set limit (1–100 GB), the recording continues in
+  the second folder as a new file part, without losing a frame.
+- **Split to folder**: the next part of the selected channels goes into a new subfolder (name template in Settings).
+- **Disks window** (☰ → Disks…): free space, data rate needed and time left for every volume, and a write-speed test
+  (10 or 60 s). A recording is stopped in a controlled way before a volume fills up.
+
+## Scheduler
+
+- Rules per channel: every week on chosen days, or once on a chosen date; optionally a new file part every N minutes.
+  A stop time earlier than the start time means the next day.
+- Capture starts on the planned second; channels with the same start time start together.
+- A late start happens when the program was not running at the start time. The computer is kept awake while a
+  recording is running or pending.
+- The schedule follows the wall clock, including daylight-saving changes.
+
+## Live output
+
+Any channel can be sent out as **NDI** or **SRT** (MPEG‑TS, H.264 + AAC) while it is recorded, or without recording.
+For SRT, `:9001` waits for receivers on port 9001 and `host:9001` connects to a receiver. The output can be switched
+on and off during a recording, run all the time or follow the recording schedule.
+
+## Audio and monitoring
+
+- Audio of the source, any WASAPI input, system sound (loopback), test tone or silence; input gain.
+- Peak meters on every channel.
+- The headphones icon plays one channel on the sound card chosen in **Settings**.
+
+## Control
+
+### Keyboard
+
+Keys work in the main window and can be changed in **Settings → Keyboard shortcuts**; one key combination runs one
+action.
+
+| Key | Action |
+|---|---|
+| `R` / `P` / `S` / `X` | REC / PAUSE / STOP / SPLIT of the active channel |
+| `Space` | select or deselect the active channel |
+| `Left` / `Right` | previous / next channel |
+| `Del` / `Shift+Del` | remove the active channel / the selected channels |
+| `Ctrl+D` | duplicate the selected channels |
+| `Ctrl+A` / `Ctrl+Shift+A` / `Ctrl+I` | select all / none / invert |
+| `Ctrl+N` / `Ctrl+O` | new list / load list |
+| `Ctrl+S` / `Ctrl+Shift+S` | save list / save as |
+| `Ctrl+1` … `Ctrl+5` | view 2×2, 3×3, 4×4, 2+8, list |
+
+REC / PAUSE / STOP / SPLIT of the selected channels, listening, add source, split to new folder and the windows
+(recordings, disks, settings, event log) have no default key; assign your own.
+
+### OSC
+
+UDP, default port 8000: transport and selection of every channel and of the selected channels, the view (including
+2+8), with status sent back. [OSC reference](Remote-Control.md#osc).
+
+### Bitfocus Companion and Stream Deck
+
+The included Companion module has actions, feedbacks, variables and ready-made button presets.
+[Companion setup](Remote-Control.md#stream-deck-and-bitfocus-companion).
+
+### MIDI
+
+Notes or control changes with **MIDI learn** for all 92 commands, and button lights sent back to the controller.
+[MIDI reference](Remote-Control.md#midi).
+
+Remote control is off until you switch it on in **Settings → Remote control**. OSC has no password: use it on a trusted
+network only.
+
+## Channel lists, settings and languages
+
+- Channel lists (all channels with their Input, Output and Scheduler settings) are saved to and loaded from files;
+  recent lists are in the ☰ menu, the last one can be opened at startup, and an autosave is offered after a crash.
+- Click the session name in the header to rename the session; it is used in file names.
+- Interface languages: English, Polish, German, Spanish, Italian, French (☰ → Language).
+- **Event log** with export, daily log files on disk, and **Diagnostics** listing the available components.
+
+## Fault tolerance and crash recovery
+
+- **Signal loss** on a network source, selectable per channel: keep recording (last frame, then black), pause until the
+  signal returns, or start a new file part. The source reconnects by itself.
+- A failed local source is restarted and the recording resumes in a new file.
+- A failure of one channel does not stop the others.
+- Recordings interrupted by a program or power failure are found at the next start and the interrupted MKV part is
+  rewritten with its duration and index.

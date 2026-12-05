@@ -264,7 +264,7 @@ Jeden widget, całość malowana w `paintEvent` (`QPainter`), bez widgetów poto
 - **Nakładki**: pole zaznaczenia (lewy górny), format `1080p50` (dla proporcji innych niż 16:9: `1024×768p25`), czas nagrania z kropką stanu (prawy górny; przy zaplanowanym starcie „START 11:00”), miernik audio pionowy 2 słupki (prawa krawędź), etykieta `NN NAZWA` (dół, środek), komunikat pełnoekranowy (`RECONNECTING`, `NO SIGNAL`, `BŁĄD`) z przyciemnieniem i odbarwieniem obrazu.
 - **Pasek** 26 px: `REC` `II` `STOP` `SPLIT` (podświetlenie i wyszarzenie wg stanu), opis źródła, uchwyt `⋮⋮`, `✕`.
 - **Mysz**: klik w obraz = kanał aktywny (inspektor); klik w pole zaznaczenia = zaznaczenie; Ctrl+klik = przełącz zaznaczenie; Shift+klik = zakres; dwuklik w etykietę = zmiana nazwy; przeciąganie kafla (za obraz lub pasek, poza przyciskami) = zmiana kolejności — półprzezroczysta kopia idzie za kursorem, pomarańczowa kreska pokazuje miejsce wstawienia, upuszczenie poza siatką anuluje; dwuklik w obraz = okno dużego podglądu (ok. 80% ekranu: obraz, nazwa, stan, czas nagrania, przyciski REC / PAUSE / STOP / SPLIT, mierniki audio; zamyka je Esc lub dwuklik).
-- **Klawiatura** (kanał aktywny): `R` Rec, `P` Pause/Resume, `S` Stop, `X` Split, `Del` usuń, `Ctrl+↑/↓` przesuń, strzałki = zmiana aktywnego; `Ctrl+A` zaznacz wszystkie; z `Shift` — to samo dla zaznaczonych (`Shift+R` itd.).
+- **Klawiatura** (kanał aktywny): `R` Rec, `P` Pause/Resume, `S` Stop, `X` Split, `Del` usuń, strzałki lewo/prawo = zmiana aktywnego, `Spacja` = zaznacz; `Ctrl+A` zaznacz wszystkie. Od 3.5 skróty można edytować w Settings (działania dla zaznaczonych nie mają domyślnie klawiszy), od 3.6 `Ctrl+1`…`Ctrl+5` przełączają widoki.
 
 ### 5.3 Inspektor
 
@@ -274,7 +274,7 @@ Zakładki Input / Output / Scheduler dotyczą **kanału aktywnego** (nie zaznacz
 
 - Przyciski grupowe działają na **zaznaczonych**; gdy nic nie jest zaznaczone — nieaktywne. `REC` świeci, gdy nagrywa co najmniej jeden zaznaczony.
 - Skróty zaznaczenia: `Ctrl+A` wszystkie, `Ctrl+Shift+A` żaden, `Ctrl+I` odwróć.
-- `MOVE UP` / `MOVE DOWN` przesuwają kanał aktywny i dlatego stoją w osobnej grupie „Active channel”.
+- Przycisków `MOVE UP` / `MOVE DOWN` nie ma od 2.3 — kolejność zmienia się tylko przeciąganiem.
 - Licznik `n / 16` stoi w wierszu tytułu grupy Channel list. Legenda stanów (REC, PAUSED, PREVIEW, WAITING, ERROR tylko gdy > 0) jest w pasku stanu, po prawej — razem z autozapisem i komunikatami.
 - **Zarządzanie zaznaczonymi** odbywa się w wierszu Selection: `ALL`, `NONE`, `INVERT` zmieniają zaznaczenie, `DUPLICATE` i `REMOVE` działają na zaznaczonych. Przyciski tego wiersza są mniejsze (26 px) niż transport.
   - `REMOVE` zawsze pyta o potwierdzenie przy wielu kanałach; kanał nagrywający jest najpierw zatrzymywany i finalizowany, dopiero potem usuwany.
@@ -396,6 +396,9 @@ Każda wersja: działający program, commit, tag, push. Kryterium = to, co da si
 | **3.1** | Kodeki H.265, AV1 i ProRes 422; kontenery MP4 i MOV; wejście DeckLink (niesprawdzone na sprzęcie); ikona programu. DNxHR nie wchodzi — żaden kontener GStreamera go nie przyjmuje | **wydana** — `tests\codec_test.ps1` |
 | **3.2** | Druga lokalizacja zapisu: folder zapasowy (przejście przy małej ilości miejsca, bez utraty klatek) i zapis podwójny (awaria drugiego folderu nie przerywa nagrania) | **wydana** — `tests\dir2_test.ps1` |
 | **3.3** | Wejście WebRTC (WHEP), odzyskiwanie nagrań po awarii (naprawa MKV), instalator Inno Setup obok wersji przenośnej | **wydana** — `tests\recovery_test.ps1`, `tests\net_test.ps1 -Type whep` |
+| **3.4** | Growing files (MP4 / MOV czytelne w trakcie nagrywania) | **wydana** |
+| **3.5** | Zdalne sterowanie: OSC, MIDI (z uczeniem), moduł Companion; edytowalne skróty klawiszowe | **wydana** |
+| **3.6** | Widok 2+8, poprawka wejścia SRT z wyjściem na żywo, domyślne skróty widoków | **wydana** |
 
 **Decyzje właściciela z 2026‑11‑11 (zmieniają wcześniejsze rozdziały):** (1) słowo „passthrough” właściciel rozumie jako przekazanie sygnału dalej — to robi wyjście na żywo (5.9). Zapis strumienia **bez ponownego kodowania** najpierw wypadł z planu, a tego samego dnia wrócił jako **opcja enkodera** („No re-encoding (stream copy)”, etap 2.9), pod warunkiem jasnego opisu, co użytkownik dostaje, a co traci — opis jest w oknie Settings; (2) wyjście na wirtualną kamerę nie będzie robione (wystarcza NDI + NDI Webcam); (3) hasło RTSP zostaje w adresie; (4) wejście SRT już jest (1.6), potrzebne są jeszcze wejście NDI i scheduler — stąd kolejność 2.2 i 2.3.
 

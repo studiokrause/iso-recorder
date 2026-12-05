@@ -63,7 +63,7 @@ foreach ($need in 'qt\LGPL-3.0.txt', 'gstreamer\ffmpeg', 'gstreamer\gstreamer-1.
 
 # Zdalne sterowanie: dokumentacja i modul Bitfocus Companion (paczka powstaje poleceniem npm run package w companion\isorecorder)
 New-Item -ItemType Directory -Force "$dist\docs", "$dist\companion" | Out-Null
-Copy-Item "$root\docs\Remote-Control.md" "$dist\docs"
+Copy-Item "$root\docs\Remote-Control.md", "$root\docs\User-Guide.md" "$dist\docs"
 $module = Get-ChildItem "$root\companion\isorecorder\isorecorder-*.tgz" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
 if ($module) { Copy-Item $module.FullName "$dist\companion" } else { Write-Warning 'Brak companion\isorecorder\isorecorder-*.tgz - uruchom npm run package w tym katalogu.' }
 

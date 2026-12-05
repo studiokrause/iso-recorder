@@ -59,7 +59,7 @@ The Visual C++ Redistributable installer (`vc_redist.x64.exe`) and the DirectX S
 ## Not included, trademarks
 
 The NDI runtime is not part of the packages; install it separately to use NDI inputs and outputs. NDI® is a registered
-trademark of Vizrt NDI AB. SRT MiniServer and other names are products or trademarks of their owners.
+trademark of Vizrt NDI AB. Other names are products or trademarks of their owners.
 
 Decoding and encoding formats such as H.264, H.265 and AAC may be subject to patents in some countries; the software
 licences above do not grant patent licences beyond what they state. The OpenH264 library in these packages is the one
