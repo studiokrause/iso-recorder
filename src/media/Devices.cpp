@@ -172,13 +172,18 @@ QList<Devices::Info> Devices::decklinks() {
     GList* devices = gst_device_monitor_get_devices(mon);
     for (GList* l = devices; l; l = l->next) {
         GstDevice* d = GST_DEVICE(l->data);
-        // numer wejscia ma dopiero element zrodla utworzony przez urzadzenie
+        // rodzaj urzadzenia (DeckLink czy kamera) pokazuje dopiero element zrodla utworzony przez urzadzenie
         GstElement* el = gst_device_create_element(d, nullptr);
         if (!el) continue;
         GstElementFactory* f = gst_element_get_factory(el);
         if (f && g_strcmp0(GST_OBJECT_NAME(f), "decklinkvideosrc") == 0) {
+            // Numer wejscia jest we wlasciwosciach urzadzenia. Na utworzonym elemencie GStreamer ustawia tylko
+            // "persistent-id", wiec jego "device-number" jest zawsze 0 (wszystkie wejscia wygladaly jak pierwsze).
             gint number = 0;
-            g_object_get(el, "device-number", &number, nullptr);
+            if (GstStructure* p = gst_device_get_properties(d)) {
+                gst_structure_get_int(p, "device-number", &number);
+                gst_structure_free(p);
+            }
             gchar* nameC = gst_device_get_display_name(d);
             out.append({QString::fromUtf8(nameC), QString::number(number), {}, {}});
             g_free(nameC);

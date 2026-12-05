@@ -49,7 +49,7 @@ packages.
 
 ## Microsoft components
 
-The Visual C++ Redistributable installer (`vc_redist.x64.exe`) and the DirectX Shader Compiler (`dxcompiler.dll`,
+The Visual C++ runtime libraries (`msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`, `vccorlib140.dll`) and the DirectX Shader Compiler (`dxcompiler.dll`,
 `dxil.dll`) are redistributable components of Microsoft, under Microsoft's licence terms.
 
 ## Companion module

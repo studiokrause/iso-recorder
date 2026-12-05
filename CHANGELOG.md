@@ -2,6 +2,14 @@
 
 Numeracja: 0.1, 0.2, … (plan wersji: `instrukcja_koncowa.md`, rozdz. 6).
 
+## 3.7
+
+- **Poprawka: po instalacji pojawiał się tylko ekran powitalny** (zgłoszenia użytkowników). Paczka nie zawierała
+  bibliotek Visual C++; teraz leżą obok programu (instalator i ZIP). Przyczyny nie udało się odtworzyć.
+- **Poprawka: karty DeckLink z kilkoma wejściami** (np. 8K Pro) — dało się wybrać tylko pierwsze wejście
+  ([zgłoszenie 1](https://github.com/studiokrause/iso-recorder/issues/1)). Niesprawdzone na karcie.
+- Ekran powitalny: na liście wejść RTSP zamiast RTMP (RTMP program nie obsługuje).
+
 ## 3.6
 
 - Nowy ekran powitalny: reżyserka ze studiem w tle, na monitorach ISO Recorder i ISO GrowingPlayer (podmieniony po

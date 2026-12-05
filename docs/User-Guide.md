@@ -1,6 +1,6 @@
 # ISO Recorder — User guide
 
-Version 3.6.
+Version 3.7.
 
 ## Contents
 

@@ -1,6 +1,6 @@
 # ISO Recorder — stan projektu i instrukcje dla kolejnego modelu
 
-Ten plik jest punktem wejścia. Przeczytaj go w całości, zanim cokolwiek zmienisz. Stan na 2026‑11‑12, wersja **3.6**. Wydania od 2.0 są publikowane jako Release na GitHubie.
+Ten plik jest punktem wejścia. Przeczytaj go w całości, zanim cokolwiek zmienisz. Stan na 2026‑11‑12, wersja **3.7**. Wydania od 2.0 są publikowane jako Release na GitHubie.
 
 ## 1. Co to jest
 
@@ -24,7 +24,7 @@ z tłumaczeniami PL, DE, ES, IT, FR.
 | `mockup/`, `interfejs.png` | wzorzec wyglądu |
 | `docs/zrzut_<wersja>.png` | zrzut okna na każdą wersję |
 
-## 3. Co działa (3.6)
+## 3. Co działa (3.7)
 
 - **Wejścia**: generator testowy, ekran i pojedyncze okno (`d3d11screencapturesrc`), kamera z wyborem rozmiaru obrazu
   (`mfvideosrc`), SRT, RTSP i NDI (`fallbacksrc`; NDI: lista źródeł z sieci w polu Device); dźwięk: sygnał testowy, cisza, dźwięk systemowy (loopback) i wejścia
@@ -246,6 +246,9 @@ sesji (`m_autoNames`). Pierwszy człon to krótka nazwa typu (Screen / Window / 
     używa generatora testowego, a nie wejścia sieciowego.
 12. **Szyna GStreamera**: handler synchroniczny zwraca `GST_BUS_DROP` i przekazuje wynik do wątku okna przez
     `QMetaObject::invokeMethod(..., Qt::QueuedConnection)`; nigdzie nie wolno używać `gst_bus_pop` na tej szynie.
+17. Paczka musi mieć obok EXE biblioteki Visual C++ (`msvcp140*.dll`, `vcruntime140*.dll`): na starszym pakiecie w systemie
+    program kończy się zaraz po ekranie powitalnym. `package.ps1` kopiuje je z `VC\Redist` i sprawdza wersję po wszystkich kopiach.
+18. DeckLink: numer wejścia czytaj z właściwości urządzenia (`GstDevice`), nie z utworzonego elementu (tam zawsze 0).
 
 ## 8. Testy (PowerShell, wymagają `ffprobe`)
 

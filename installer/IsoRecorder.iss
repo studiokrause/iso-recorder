@@ -50,6 +50,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\dist\IsoRecorder\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+; do 3.6 w paczce byl nieuzywany instalator Visual C++
+Type: files; Name: "{app}c_redist.x64.exe"
+
 [Icons]
 Name: "{autoprograms}\ISO Recorder"; Filename: "{app}\IsoRecorder.exe"
 Name: "{autodesktop}\ISO Recorder"; Filename: "{app}\IsoRecorder.exe"; Tasks: desktopicon

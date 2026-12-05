@@ -22,8 +22,15 @@ if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 New-Item -ItemType Directory -Force $dist, "$dist\gstreamer-1.0", "$dist\gio\modules" | Out-Null
 
 Copy-Item "$root\build\IsoRecorder.exe" $dist
-& "$qt\bin\windeployqt.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw --compiler-runtime "$dist\IsoRecorder.exe" | Out-Null
+& "$qt\bin\windeployqt.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-compiler-runtime "$dist\IsoRecorder.exe" | Out-Null
 if ($LASTEXITCODE) { throw 'windeployqt nie powiodl sie.' }
+
+# Biblioteki Visual C++ obok programu. Instalator redystrybucyjny nie byl uruchamiany, wiec na komputerze ze starszym
+# pakietem program konczyl sie zaraz po ekranie powitalnym.
+$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+$crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+if (-not $crt) { throw 'Nie znaleziono bibliotek Visual C++ (VC\Redist) w instalacji Visual Studio.' }
+Copy-Item "$($crt.FullName)\*.dll" $dist
 
 Copy-Item "$gst\bin\*.dll" $dist
 Copy-Item "$gst\lib\gstreamer-1.0\*.dll" "$dist\gstreamer-1.0"
@@ -39,6 +46,11 @@ foreach ($f in $gpl) { Remove-Item "$dist\gstreamer-1.0\$f" -ErrorAction Silentl
 foreach ($f in 'x264-*.dll', 'x265.dll', 'dca-*.dll', 'dvdread-*.dll', 'dvdnav-*.dll', 'a52-*.dll') { Remove-Item "$dist\$f" -ErrorAction SilentlyContinue }
 # windeployqt kopiuje systemowy ICU (od Windows 10 1903 jest w systemie) - nie rozprowadzamy plikow Windows
 Remove-Item "$dist\icuuc.dll" -ErrorAction SilentlyContinue
+
+# Kontrola po wszystkich kopiach: GStreamer nie moze nadpisac bibliotek C++ starszymi.
+foreach ($f in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+    if ((Get-Item "$dist\$f").VersionInfo.FileVersion -ne (Get-Item "$($crt.FullName)\$f").VersionInfo.FileVersion) { throw "Zla wersja $f w paczce" }
+}
 
 Copy-Item "$root\LICENSE" "$dist\LICENSE.txt"
 
