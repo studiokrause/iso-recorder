@@ -4,6 +4,8 @@ Numeracja: 0.1, 0.2, … (plan wersji: `instrukcja_koncowa.md`, rozdz. 6).
 
 ## 3.6
 
+- Nowy ekran powitalny: reżyserka ze studiem w tle, na monitorach ISO Recorder i ISO GrowingPlayer (podmieniony po
+  wydaniu 3.6 bez zmiany numeru).
 - **Nowy widok siatki 2+8**: dwa duże kafle na górze, osiem małych pod nimi (dwa rzędy po cztery). Przycisk **2+8** obok
   2×2 / 3×3 / 4×4; kolejne kanały (od 11.) dochodzą w następnych rzędach po cztery, siatka się przewija.
 - **Zmiana kolejności przeciąganiem działa także w 2+8** — przeciągnięcie na jedno z dwóch pierwszych miejsc robi
