@@ -1,6 +1,6 @@
 # ISO Recorder — Remote control (OSC, MIDI, Stream Deck)
 
-Version 3.5. Control the recording from a lighting or show-control desk, a tablet (TouchOSC and similar), a MIDI
+Version 3.6. Control the recording from a lighting or show-control desk, a tablet (TouchOSC and similar), a MIDI
 controller or a Stream Deck (through Bitfocus Companion). All three ways use the same commands, so they behave the same.
 
 - [Quick start](#quick-start)
@@ -39,8 +39,8 @@ Default port **8000** (Settings). The program only listens on the port; send com
 | `/isorec/select/all` | – | Select all channels |
 | `/isorec/select/none` | – | Clear the selection |
 | `/isorec/select/invert` | – | Invert the selection |
-| `/isorec/view/2x2` `3x3` `4x4` `list` | – | Switch the channel view |
-| `/isorec/view` | `"2x2"`, `"3x3"`, `"4x4"`, `"list"` or `2`, `3`, `4`, `0` | Same, with an argument |
+| `/isorec/view/2x2` `3x3` `4x4` `2+8` `list` | – | Switch the channel view |
+| `/isorec/view` | `"2x2"`, `"3x3"`, `"4x4"`, `"2+8"`, `"list"` or `2`, `3`, `4`, `10`, `0` | Same, with an argument |
 | `/isorec/status` | – | Send the full state now (also keeps the sender registered, see below) |
 
 Rules:
@@ -63,9 +63,9 @@ It can be combined with the reply, or the reply can be switched off.
 
 | Path | Type | Value |
 | --- | --- | --- |
-| `/isorec/version` | string | Program version, e.g. `3.5` |
+| `/isorec/version` | string | Program version, e.g. `3.6` |
 | `/isorec/session` | string | Session name (empty = unnamed) |
-| `/isorec/view` | string | `2x2`, `3x3`, `4x4` or `list` |
+| `/isorec/view` | string | `2x2`, `3x3`, `4x4`, `2+8` or `list` |
 | `/isorec/channels` | int | Number of channels |
 | `/isorec/rec/count` | int | Number of recording channels |
 | `/isorec/selected/count` | int | Number of selected channels |
@@ -109,7 +109,7 @@ cannot start a recording.
 
 ### MIDI learn
 
-**Settings → Remote control → MIDI mapping** lists all 91 commands with the message assigned to each one.
+**Settings → Remote control → MIDI mapping** lists all 92 commands with the message assigned to each one.
 
 1. Select a command in the list (or double-click it).
 2. Press **Learn** and press a button (or turn a knob) on the controller. The list shows the message that was received, for example
@@ -140,6 +140,7 @@ That makes a controller that sends control changes from its buttons (Korg nanoKO
 | 85 | Invert the selection | off |
 | 86 | Select none | on when nothing is selected |
 | 87 / 88 / 89 / 90 | View 2×2 / 3×3 / 4×4 / list | on for the current view |
+| 91 | View 2+8 | on for the current view |
 
 The lights are sent as Note On, velocity 127 (on) or 0 (off), only when they change, and all of them once after the settings are applied.
 Pad controllers (Akai APC/MPK, Novation Launchpad, Behringer X-Touch in note mode, …) fit this map as it is; with other controllers use MIDI learn.
@@ -152,9 +153,9 @@ for the status and gives you actions, feedbacks, variables and ready-made button
 
 ### Install the module
 
-The module is in the release as `isorecorder-3.5.0.tgz` (and in the program folder, `companion\`).
+The module is in the release as `isorecorder-3.6.0.tgz` (and in the program folder, `companion\`).
 
-1. Companion → **Modules** → *Import module package* → choose `isorecorder-3.5.0.tgz`.
+1. Companion → **Modules** → *Import module package* → choose `isorecorder-3.6.0.tgz`.
    (Alternatively unpack the folder `companion\isorecorder` into Companion's *developer modules* folder.)
 2. **Connections** → *Add connection* → **Studio Krause: ISO Recorder**.
 3. Set **ISO Recorder address** (`127.0.0.1` when Companion runs on the same computer) and the **OSC port** (as in Settings, 8000).
@@ -171,7 +172,7 @@ The module needs Node.js 22 or 26, which Companion includes.
 | Channel: REC if idle, STOP if recording | channel |
 | Selected channels: REC / STOP / PAUSE / SPLIT | command |
 | Selection: all / none / invert | selection |
-| View: 2x2 / 3x3 / 4x4 / list | view |
+| View: 2x2 / 3x3 / 4x4 / 2+8 / list | view |
 
 ### Feedbacks (button colours)
 

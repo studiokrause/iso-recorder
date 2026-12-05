@@ -53,7 +53,7 @@ void CALLBACK midiInProc(HMIDIIN, UINT msg, DWORD_PTR instance, DWORD_PTR p1, DW
 //   0-15 REC kanalu 1-16, 16-31 STOP, 32-47 PAUSE, 48-63 SPLIT, 64-79 SELECT (przelacza)
 //   80 REC zaznaczonych, 81 STOP, 82 PAUSE, 83 SPLIT
 //   84 zaznacz wszystkie, 85 odwroc zaznaczenie, 86 zaznacz zadne
-//   87 widok 2x2, 88 3x3, 89 4x4, 90 lista
+//   87 widok 2x2, 88 3x3, 89 4x4, 90 lista, 91 widok 2+8
 QString RemoteControl::midiCommand(int n) {
     static const char* const act[] = {"rec", "stop", "pause", "split", "select"};
     if (n >= 0 && n < 80) return QStringLiteral("%1/ch/%2/%3").arg(kRoot).arg(n % 16 + 1).arg(QLatin1String(act[n / 16]));
@@ -64,6 +64,7 @@ QString RemoteControl::midiCommand(int n) {
     if (n == 86) return kRoot + QStringLiteral("/select/none");
     static const char* const views[] = {"2x2", "3x3", "4x4", "list"};
     if (n >= 87 && n < 91) return QStringLiteral("%1/view/%2").arg(kRoot, QLatin1String(views[n - 87]));
+    if (n == 91) return kRoot + QStringLiteral("/view/2+8");
     return {};
 }
 
@@ -184,7 +185,7 @@ void RemoteControl::closeMidi() {
 
 int RemoteControl::viewNow() const { return m_window ? m_window->view() : 4; }
 
-QString RemoteControl::viewName(int v) { return v == 0 ? QStringLiteral("list") : QStringLiteral("%1x%1").arg(v); }
+QString RemoteControl::viewName(int v) { return v == 0 ? QStringLiteral("list") : v == 10 ? QStringLiteral("2+8") : QStringLiteral("%1x%1").arg(v); }
 
 // ---------------------------------------------------------------- polecenia
 
@@ -245,6 +246,7 @@ bool RemoteControl::runCommand(const QString& path, const QVariantList& args) {
         if (name == QLatin1String("2x2") || name == QLatin1String("2")) v = 2;
         else if (name == QLatin1String("3x3") || name == QLatin1String("3")) v = 3;
         else if (name == QLatin1String("4x4") || name == QLatin1String("4")) v = 4;
+        else if (name == QLatin1String("2+8") || name == QLatin1String("10")) v = 10;
         else if (name == QLatin1String("list") || name == QLatin1String("0")) v = 0;
         if (v < 0) return false;
         if (m_window) m_window->setView(v);
@@ -326,6 +328,7 @@ QString RemoteControl::midiCommandName(int n) {
     static const char* const views[] = {"2x2", "3x3", "4x4"};
     if (n >= 87 && n < 90) return T("View") + QStringLiteral(" ") + QLatin1String(views[n - 87]);
     if (n == 90) return T("View") + QStringLiteral(" ") + T("List");
+    if (n == 91) return T("View") + QStringLiteral(" 2+8");
     return {};
 }
 
@@ -439,6 +442,7 @@ void RemoteControl::sendMidiFeedback(const QMap<QString, QVariant>& v, bool all)
     want[88] = view == QLatin1String("3x3");
     want[89] = view == QLatin1String("4x4");
     want[90] = view == QLatin1String("list");
+    want[91] = view == QLatin1String("2+8");
     for (auto it = want.cbegin(); it != want.cend(); ++it)
         if (all || m_midiLast.value(it.key(), -1) != it.value()) {
             sendBinding(it.key(), it.value() != 0);
@@ -519,10 +523,10 @@ int RemoteControl::selfTest(QString* report) {
     check(QStringLiteral("MIDI: nuta 0 = REC kanalu 1, 16 = STOP kanalu 1, 79 = SELECT kanalu 16"),
           midiCommand(0) == QLatin1String("/isorec/ch/1/rec") && midiCommand(16) == QLatin1String("/isorec/ch/1/stop") &&
               midiCommand(79) == QLatin1String("/isorec/ch/16/select") && midiCommand(47) == QLatin1String("/isorec/ch/16/pause"));
-    check(QStringLiteral("MIDI: nuty 80-90 = zaznaczone, zaznaczanie, widok"),
+    check(QStringLiteral("MIDI: nuty 80-91 = zaznaczone, zaznaczanie, widok"),
           midiCommand(80) == QLatin1String("/isorec/selected/rec") && midiCommand(83) == QLatin1String("/isorec/selected/split") &&
               midiCommand(84) == QLatin1String("/isorec/select/all") && midiCommand(85) == QLatin1String("/isorec/select/invert") &&
-              midiCommand(87) == QLatin1String("/isorec/view/2x2") && midiCommand(90) == QLatin1String("/isorec/view/list") && midiCommand(91).isEmpty());
+              midiCommand(87) == QLatin1String("/isorec/view/2x2") && midiCommand(90) == QLatin1String("/isorec/view/list") && midiCommand(91) == QLatin1String("/isorec/view/2+8") && midiCommand(92).isEmpty());
     // polecenia na zywych kanalach
     const int n = m_mgr->count();
     if (n >= 2) {

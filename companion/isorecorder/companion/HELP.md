@@ -1,6 +1,6 @@
 # ISO Recorder
 
-Controls **ISO Recorder 3.5 or newer** from Bitfocus Companion / Stream Deck over OSC (UDP).
+Controls **ISO Recorder 3.5 or newer (the 2+8 view needs 3.6)** from Bitfocus Companion / Stream Deck over OSC (UDP).
 
 ## Setup
 
@@ -15,7 +15,7 @@ Controls **ISO Recorder 3.5 or newer** from Bitfocus Companion / Stream Deck ove
 - **Channel: REC if idle, STOP if recording** — one button for both.
 - **Selected channels** REC / STOP / PAUSE / SPLIT — all selected channels at the same moment.
 - **Selection** — select all, none, invert.
-- **View** — 2x2, 3x3, 4x4, list.
+- **View** — 2x2, 3x3, 4x4, 2+8, list.
 
 ## Feedbacks
 

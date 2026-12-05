@@ -297,6 +297,12 @@ QWidget* MainWindow::buildHeader() {
         group->addButton(b, n);
         hv->addWidget(b);
     }
+    auto* big = new QPushButton(QStringLiteral("2+8"));
+    big->setObjectName(QStringLiteral("vb"));
+    big->setCheckable(true);
+    big->setFocusPolicy(Qt::NoFocus);
+    group->addButton(big, ChannelGrid::TwoPlusEight);
+    hv->addWidget(big);
     auto* list = new QPushButton(T("List"));
     list->setObjectName(QStringLiteral("vb"));
     list->setCheckable(true);
@@ -313,7 +319,7 @@ QWidget* MainWindow::buildHeader() {
 
 // Panel sterowania stoi w prawej kolumnie pod inspektorem: cztery grupy jedna pod druga.
 void MainWindow::setView(int view) {
-    if (view != 0 && view != 2 && view != 3) view = 4;
+    if (view != 0 && view != 2 && view != 3 && view != ChannelGrid::TwoPlusEight) view = 4;
     if (view == 0) {
         m_views->setCurrentWidget(m_list);
     } else {
@@ -763,6 +769,7 @@ QList<ShortcutMap::Action> MainWindow::shortcutActions() {
     add("saveList", T("Save list"), key("Ctrl+S"));
     add("saveAs", T("Save as…"), key("Ctrl+Shift+S"));
     for (int n : {2, 3, 4}) list.append({QStringLiteral("view%1").arg(n), T("View") + QStringLiteral(" %1×%1").arg(n), {}});
+    add("view28", T("View") + QStringLiteral(" 2+8"));
     add("viewList", T("View") + QStringLiteral(" ") + T("List"));
     add("recordings", T("Open the recordings folder"));
     add("disks", T("Disks…"));
@@ -811,6 +818,7 @@ bool MainWindow::runShortcut(const QString& id) {
     else if (id == QLatin1String("view2")) view(2);
     else if (id == QLatin1String("view3")) view(3);
     else if (id == QLatin1String("view4")) view(4);
+    else if (id == QLatin1String("view28")) view(ChannelGrid::TwoPlusEight);
     else if (id == QLatin1String("viewList")) view(0);
     else if (id == QLatin1String("recordings")) showRecordings(this);
     else if (id == QLatin1String("disks")) showDisks();

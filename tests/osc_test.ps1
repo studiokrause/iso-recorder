@@ -2,7 +2,7 @@
 # stan odczytywany z informacji zwrotnej (odpowiedz na adres nadawcy).
 #   A. samokontrola programu (kodek OSC, mapa MIDI, polecenia)  B. rec / pause / split / stop kanalu
 #   C. zaznaczanie: select, select/all, select/invert, select/none  D. rec / pause / stop zaznaczonych
-#   E. widok 2x2 / 3x3 / 4x4 / list w informacji zwrotnej  F. /isorec/status odsyla pelny stan
+#   E. widok 2x2 / 3x3 / 4x4 / 2+8 / list w informacji zwrotnej  F. /isorec/status odsyla pelny stan
 #   G. pakiet #bundle  H. nieznana sciezka nic nie psuje
 # Uzycie:  tests\osc_test.ps1 [-Exe sciezka] [-Port 18001]
 param([string]$Exe = '', [int]$Port = 18001)
@@ -59,7 +59,7 @@ function WaitFor($path, $want, [int]$sec = 8) {
 try {
     Start-Sleep -Seconds 4
     Send '/isorec/status'
-    Check 'F: /isorec/status zwraca pelny stan (wersja i liczba kanalow)' ((WaitFor '/isorec/channels' 4) -and $state['/isorec/version'] -eq '3.5') "wersja=$($state['/isorec/version']) kanalow=$($state['/isorec/channels'])"
+    Check 'F: /isorec/status zwraca pelny stan (wersja i liczba kanalow)' ((WaitFor '/isorec/channels' 4) -and $state['/isorec/version'] -eq '3.6') "wersja=$($state['/isorec/version']) kanalow=$($state['/isorec/channels'])"
     Check 'F: nazwa i stan kanalu 1' ($state['/isorec/ch/1/name'] -like 'TEST*' -and $state['/isorec/ch/1/state'] -eq 'PREVIEW') "$($state['/isorec/ch/1/name']) / $($state['/isorec/ch/1/state'])"
 
     # B. kanal
@@ -111,7 +111,7 @@ try {
     WaitFor '/isorec/rec/count' 0 12 | Out-Null
 
     # E. widok
-    foreach ($v in '2x2', '3x3', '4x4', 'list') {
+    foreach ($v in '2x2', '3x3', '4x4', '2+8', 'list') {
         Send "/isorec/view/$v"
         Check "E: view/$v w informacji zwrotnej" (WaitFor '/isorec/view' $v) $state['/isorec/view']
     }

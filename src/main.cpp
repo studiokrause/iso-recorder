@@ -47,7 +47,7 @@
 //   --check-env           raport o elementach GStreamera (kod wyjscia 1, gdy brakuje obowiazkowych)
 //   --demo N              start z N kanalami testowymi
 //   --lang xx             jezyk interfejsu na te sesje (en, pl, de, es, it, fr)
-//   --view list|2|3|4     widok kanalow na te sesje
+//   --view list|2|3|4|2+8 widok kanalow na te sesje
 //   --shot-combo N plik   rozwin N-ta liste rozwijana inspektora (od 0), zapisz jej zrzut, wypisz polozenie wzgledem ekranu
 //   --screenshot plik.png zrzut okna po 4 s i wyjscie (do porownania z mockupem)
 //   --rec-test S          test nagrywania: wszystkie kanaly nagrywaja S sekund, potem Stop i wyjscie po finalizacji
@@ -760,7 +760,7 @@ int main(int argc, char* argv[]) {
                 fflush(stdout);
                 QApplication::exit(bad);
             });
-        if (const QString view = argAfter("--view"); !view.isEmpty()) w->setView(view == QLatin1String("list") ? 0 : view.toInt());
+        if (const QString view = argAfter("--view"); !view.isEmpty()) w->setView(view == QLatin1String("list") ? 0 : view == QLatin1String("2+8") ? 10 : view.toInt());
         const int tabAt = int(args.indexOf(QStringLiteral("--tab")));       // 0 Input, 1 Output, 2 Scheduler
         if (tabAt >= 0 && tabAt + 1 < args.size()) w->inspector()->setTab(args.at(tabAt + 1).toInt());
         if (args.contains(QStringLiteral("--tab-end")))     // przewin zakladke inspektora na koniec (do zrzutow)

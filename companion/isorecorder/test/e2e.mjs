@@ -39,7 +39,7 @@ c.send('/isorec/selected/stop')
 check('selected/stop', await until(() => c.values.rec_count === 0, 12000))
 c.send('/isorec/select/invert')
 check('invert', await until(() => c.values.ch2_selected === 1 && c.values.ch1_selected === 0 && c.values.selected_count === 2))
-for (const v of ['2x2', '3x3', 'list', '4x4']) {
+for (const v of ['2x2', '3x3', '2+8', 'list', '4x4']) {
 	c.send(`/isorec/view/${v}`)
 	check(`view ${v}`, await until(() => c.values.view === v), c.values.view)
 }

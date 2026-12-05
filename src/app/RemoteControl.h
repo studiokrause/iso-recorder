@@ -23,12 +23,12 @@ class QUdpSocket;
 //   /isorec/ch/N/select | select/on | select/off     przelacz / ustaw zaznaczenie kanalu
 //   /isorec/selected/rec | stop | pause | split       zaznaczone kanaly
 //   /isorec/select/all | none | invert
-//   /isorec/view/2x2 | 3x3 | 4x4 | list               (albo /isorec/view <2|3|4|0|"list">)
+//   /isorec/view/2x2 | 3x3 | 4x4 | 2+8 | list         (albo /isorec/view <2|3|4|10|0|"2+8"|"list">)
 //   /isorec/status                                    odeslij pelny stan (takze jako utrzymanie sesji klienta)
 // Argument 0 (zwolnienie przycisku w TouchOSC itp.) jest ignorowany - polecenie dziala na nacisk.
 //
 // Informacja zwrotna (tylko zmiany; pelny stan po /isorec/status i po pierwszym poleceniu nowego klienta):
-//   /isorec/session s, /isorec/version s, /isorec/view s ("2x2" "3x3" "4x4" "list"), /isorec/channels i,
+//   /isorec/session s, /isorec/version s, /isorec/view s ("2x2" "3x3" "4x4" "2+8" "list"), /isorec/channels i,
 //   /isorec/rec/count i, /isorec/selected/count i,
 //   /isorec/ch/N/name s, state s, rec i, paused i, selected i, time s (HH:MM:SS), source s, mbps f
 class RemoteControl : public QObject {
@@ -42,9 +42,9 @@ public:
     const AppSettings::RemoteConfig& config() const { return m_cfg; }
     QString statusText() const;                 // "OSC :8000, MIDI in/out" itp. - do logu
 
-    // --- MIDI learn: kazde z 91 polecen ma przypisanie (nuta albo CC, kanal MIDI); domyslnie nuta o numerze polecenia
+    // --- MIDI learn: kazde z 92 polecen ma przypisanie (nuta albo CC, kanal MIDI); domyslnie nuta o numerze polecenia
     struct MidiBinding { int type = 0; int number = 0; int channel = 0; };      // type: 0 brak, 1 nuta, 2 CC; channel 0 = dowolny
-    static constexpr int kMidiCommands = 91;
+    static constexpr int kMidiCommands = 92;
     static QString midiCommandName(int index);                                  // nazwa dla czlowieka (tlumaczona)
     static QList<MidiBinding> defaultBindings();
     static QList<MidiBinding> parseBindings(const QString& text);               // puste / uszkodzone = domyslne

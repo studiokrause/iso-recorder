@@ -8,10 +8,47 @@ frame-accurate group control, and passes any of them on as NDI or SRT. It is bui
 and conference capture, contribution-feed logging and any workflow where every source has to be kept in full for
 post-production.
 
-![ISO Recorder — multiview with 11 channels recording](docs/screenshot.png)
+![ISO Recorder — the 2+8 multiview: two large pictures on top, eight small ones below](docs/screenshot.png)
+
+*The 2+8 multiview (new in 3.6) with recording, pause, NDI output and a second recording folder.*
 
 [**Download the latest release**](https://github.com/studiokrause/iso-recorder/releases/latest) ·
 [Version history](CHANGELOG.md) · [MIT License](LICENSE)
+
+## Screenshots
+
+![Slideshow: 2×2, 3×3, 4×4 and list view](docs/screens/carousel.webp)
+
+*The slideshow changes every 4 seconds: 2×2 with the Input tab → 3×3 with the Output tab → 4×4 with the Scheduler
+tab → list view.* Open a still below to look at it in full size.
+
+<details>
+<summary><b>2×2 — Input tab</b>: SRT sources, signal-loss policy, one channel recording and one paused</summary>
+
+![2×2 view with the Input tab](docs/screens/view2x2.png)
+
+</details>
+
+<details>
+<summary><b>3×3 — Output tab</b>: growing MP4, H.265, auto-split every 15 minutes, SRT live output</summary>
+
+![3×3 view with the Output tab](docs/screens/view3x3.png)
+
+</details>
+
+<details>
+<summary><b>4×4 — Scheduler tab</b>: 16 channels, weekly recording rules, waiting channels marked with their start time</summary>
+
+![4×4 view with the Scheduler tab](docs/screens/view4x4.png)
+
+</details>
+
+<details>
+<summary><b>List view</b>: state, recording time, data rate, live output and audio of every channel</summary>
+
+![List view](docs/screens/list.png)
+
+</details>
 
 ## Why ISO Recorder
 
@@ -45,7 +82,7 @@ post-production.
 | **Live output** | NDI or SRT per channel, in parallel with recording |
 | **Control** | group REC / PAUSE / STOP / SPLIT on a common clock, scheduler, keyboard shortcuts |
 | **Resilience** | automatic reconnection, signal-loss policies, redundant recording, spare volume, crash recovery |
-| **Interface** | multiview 2×2 / 3×3 / 4×4, list view, full-size preview; English, Polish, German, Spanish, Italian, French |
+| **Interface** | multiview 2×2 / 3×3 / 4×4 / 2+8, list view, full-size preview; English, Polish, German, Spanish, Italian, French |
 
 ## Coming from SRT MiniServer?
 
@@ -135,15 +172,19 @@ using a dedicated gateway.
 ### Remote control
 
 - **OSC** over UDP (default port 8000): REC / STOP / PAUSE / SPLIT / SELECT of every channel, the same for the selected channels,
-  select all / none / invert, and the view (2×2, 3×3, 4×4, list). Status comes back as standard `/isorec/...` paths.
+  select all / none / invert, and the view (2×2, 3×3, 4×4, 2+8, list). Status comes back as standard `/isorec/...` paths.
 - **MIDI** with **MIDI learn**: a list of all commands in Settings, assign any note or controller to each; button lights are sent back to the controller.
 - **Stream Deck** through a **Bitfocus Companion** module (included): actions, feedbacks, variables and ready-made button presets.
 - Full reference: [docs/Remote-Control.md](docs/Remote-Control.md).
 
 ### Interface
 
-- Multiview with tally-style borders, audio meters, recording time and live-output markers; list view with sortable
-  columns; full-size preview of any channel.
+- Multiview with tally-style borders, audio meters, recording time and live-output markers, in four layouts:
+  **2×2**, **3×3**, **4×4** and **2+8** (two large pictures on top, eight small ones below; further channels follow in
+  rows of four).
+- **Drag and drop** a tile or a list row to reorder the channels, in every layout — in 2+8 the first two places are the
+  large ones.
+- List view with sortable columns; full-size preview of any channel.
 - Inspector with Input, Output and Scheduler tabs for the active channel; settings that must not change mid-take are
   locked while recording.
 - Channel lists saved to and loaded from files; default container, codec, encoder, resolution and frame rate for new channels.

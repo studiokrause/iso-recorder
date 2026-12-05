@@ -9,6 +9,7 @@ const viewChoices = [
 	{ id: '2x2', label: '2 x 2' },
 	{ id: '3x3', label: '3 x 3' },
 	{ id: '4x4', label: '4 x 4' },
+	{ id: '2+8', label: '2 + 8' },
 	{ id: 'list', label: 'List' },
 ]
 const transportChoices = [
@@ -144,7 +145,7 @@ export default class IsoRecorderInstance extends InstanceBase {
 				callback: async ({ options }) => this.client.send(`/isorec/select/${options.what}`),
 			},
 			view: {
-				name: 'View: 2x2 / 3x3 / 4x4 / list',
+				name: 'View: 2x2 / 3x3 / 4x4 / 2+8 / list',
 				options: [{ id: 'view', type: 'dropdown', label: 'View', default: '4x4', choices: viewChoices }],
 				callback: async ({ options }) => this.client.send(`/isorec/view/${options.view}`),
 			},
@@ -191,7 +192,7 @@ export default class IsoRecorderInstance extends InstanceBase {
 			online: { name: 'Connection to ISO Recorder (1 = answers)' },
 			version: { name: 'ISO Recorder version' },
 			session: { name: 'Session name' },
-			view: { name: 'Current view (2x2, 3x3, 4x4, list)' },
+			view: { name: 'Current view (2x2, 3x3, 4x4, 2+8, list)' },
 			channels: { name: 'Number of channels' },
 			rec_count: { name: 'Number of recording channels' },
 			selected_count: { name: 'Number of selected channels' },

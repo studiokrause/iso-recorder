@@ -349,7 +349,11 @@ W `instrukcja.md` słowo „passthrough” oznacza zapis strumienia bez ponowneg
 ### 5.10 Zdalne sterowanie (wersja 3.5)
 
 OSC (UDP), MIDI i moduł Bitfocus Companion sterują tymi samymi poleceniami co przyciski okna: REC / STOP / PAUSE / SPLIT / SELECT
-kanału, te same polecenia dla zaznaczonych, zaznaczanie (wszystkie / żadne / odwróć) i widok (2×2, 3×3, 4×4, lista).
+kanału, te same polecenia dla zaznaczonych, zaznaczanie (wszystkie / żadne / odwróć) i widok (2×2, 3×3, 4×4, 2+8, lista).
+
+Od 3.6 siatka ma widok **2+8**: dwa duże kafle (każdy na dwie kolumny) i pod nimi małe po cztery w rzędzie
+(`ChannelGrid::TwoPlusEight`). Przeciąganie liczy miejsce wstawienia z prostokątów kafli (`m_cells`), więc działa
+jednakowo we wszystkich układach.
 Informacja zwrotna: stan kanałów, liczniki, widok. Ścieżki OSC, mapa nut MIDI, akcje / feedbacki / zmienne / presety Companion:
 `docs/Remote-Control.md`. Ustawienia: Settings → Remote control; domyślnie wyłączone.
 

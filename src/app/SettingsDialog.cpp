@@ -340,7 +340,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, RemoteControl* remote) : QDialog
 
     // ---- MIDI learn: lista polecen z przypisaniem; dwuklik albo "Learn" i nacisniecie przycisku na kontrolerze
     v->addWidget(note(T("MIDI mapping: select a command, press Learn and then press a button (or turn a knob) on the controller. "
-                        "Notes and controller numbers (CC) both work. By default the commands use notes 0–90.")));
+                        "Notes and controller numbers (CC) both work. By default the commands use notes 0–91.")));
     m_bindings = RemoteControl::parseBindings(rc.midiMap);
     m_midiTable = new QTableWidget(RemoteControl::kMidiCommands, 2);
     m_midiTable->setHorizontalHeaderLabels({T("Command"), T("MIDI message")});

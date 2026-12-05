@@ -127,6 +127,7 @@ export function buildPresets(label) {
 		['2x2', '2x2'],
 		['3x3', '3x3'],
 		['4x4', '4x4'],
+		['2+8', '2+8'],
 		['list', 'LIST'],
 	]) {
 		const id = `view_${view}`

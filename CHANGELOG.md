@@ -2,6 +2,21 @@
 
 Numeracja: 0.1, 0.2, … (plan wersji: `instrukcja_koncowa.md`, rozdz. 6).
 
+## 3.6
+
+- **Nowy widok siatki 2+8**: dwa duże kafle na górze, osiem małych pod nimi (dwa rzędy po cztery). Przycisk **2+8** obok
+  2×2 / 3×3 / 4×4; kolejne kanały (od 11.) dochodzą w następnych rzędach po cztery, siatka się przewija.
+- **Zmiana kolejności przeciąganiem działa także w 2+8** — przeciągnięcie na jedno z dwóch pierwszych miejsc robi
+  z kanału duży kafel.
+- Widok 2+8 jest też w zdalnym sterowaniu: OSC `/isorec/view/2+8`, MIDI (nowe polecenie nr 91, domyślnie nuta 91),
+  skróty klawiszowe i moduł Companion 3.6 (nowy preset).
+- Nowe README (po angielsku) ze zrzutami wszystkich widoków.
+- **Naprawione (błąd był też w 3.5):** na kanale z wejściem SRT włączenie wyjścia na żywo (NDI albo SRT) potrafiło po
+  2–3 s zgubić sygnał wejściowy bez powrotu. Sprawdzone z lokalnym nadajnikiem testowym: przed poprawką 6 utrat na
+  6 prób z NDI, po poprawce brak utrat; po zaniku nadajnika kanał z wyjściem wraca sam.
+- Nie sprawdzono: przeciągania prawdziwą myszą (test wysyła zdarzenia myszy z programu), prawdziwego Companiona
+  i fizycznego kontrolera MIDI.
+
 ## 3.5
 
 - **Licencje bibliotek w paczce** (dodane 2026-11-30): `THIRD-PARTY-NOTICES.md` z wersjami, licencjami i linkami do

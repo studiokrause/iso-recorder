@@ -1,6 +1,6 @@
 # ISO Recorder — stan projektu i instrukcje dla kolejnego modelu
 
-Ten plik jest punktem wejścia. Przeczytaj go w całości, zanim cokolwiek zmienisz. Stan na 2026‑11‑12, wersja **3.5**. Wydania od 2.0 są publikowane jako Release na GitHubie.
+Ten plik jest punktem wejścia. Przeczytaj go w całości, zanim cokolwiek zmienisz. Stan na 2026‑11‑12, wersja **3.6**. Wydania od 2.0 są publikowane jako Release na GitHubie.
 
 ## 1. Co to jest
 
@@ -47,7 +47,7 @@ z tłumaczeniami PL, DE, ES, IT, FR.
 - **Odsłuch** jednego kanału na wybranej karcie dźwiękowej (ikona słuchawek na kaflu, w liście, w dużym podglądzie).
 - **Split do nowego folderu** dla zaznaczonych kanałów; **zegary testowe** (cyfrowy z numerem klatki, analogowy).
 - **Sesja i listy kanałów**: zapis / wczytanie `.isorec.json`, autozapis, przywracanie po awarii, ostatnie listy.
-- **Interfejs**: kafle 2×2 / 3×3 / 4×4 i widok listy, inspektor (Input / Output), panel sterowania, duży podgląd
+- **Interfejs**: kafle 2×2 / 3×3 / 4×4 / 2+8 (od 3.6) i widok listy, inspektor (Input / Output), panel sterowania, duży podgląd
   (dwuklik), kolejność kanałów tylko przeciąganiem (kafle i wiersze listy; przycisków MOVE UP/DOWN nie ma od 2.3), okno Disks z testem prędkości zapisu, 6 języków.
 - **Odporność**: start i stop kanału mają limit czasu — źródło, które nie odpowiada, nie zawiesza programu.
 
@@ -240,6 +240,9 @@ sesji (`m_autoNames`). Pierwszy człon to krótka nazwa typu (Screen / Window / 
     profilu, jeśli nie ustawisz `ISOREC_PROFILE`; przełączniki zmieniane kodem blokuj `QSignalBlocker`.
 15. **Odsłuch w testach gra z głośników właściciela.** Testuj z `--audio none` (cisza) albo z kartą podaną przez
     `--monitor-device`.
+16. **Sink dołączany do działającego pipeline'u musi mieć `async=false`** (wyjście na żywo). Inaczej czeka na preroll,
+    pipeline wypada z PLAYING i `fallbacksrc` (SRT) gubi sygnał na stałe. Do 3.6 `live_test` tego nie łapał, bo
+    używa generatora testowego, a nie wejścia sieciowego.
 12. **Szyna GStreamera**: handler synchroniczny zwraca `GST_BUS_DROP` i przekazuje wynik do wątku okna przez
     `QMetaObject::invokeMethod(..., Qt::QueuedConnection)`; nigdzie nie wolno używać `gst_bus_pop` na tej szynie.
 

@@ -254,6 +254,8 @@ QString Channel::liveText() const {
 
 // Opis galezi wyjscia (osobny bin). errorignore na wejsciu sprawia, ze awaria wyjscia w trakcie pracy
 // nie zatrzymuje zrodla, podgladu ani nagrywania.
+// Sinki wyjscia maja async=false: galaz dolaczana do dzialajacego pipeline'u nie moze czekac na preroll, bo caly
+// pipeline wypada wtedy z PLAYING, a fallbacksrc (SRT) gubi sygnal i go nie odzyskuje.
 QString Channel::liveDescription() {
     auto clean = [](QString s) { return s.remove(QLatin1Char('"')).remove(QLatin1Char('\\')).trimmed(); };
     if (m_cfg.live.type == QLatin1String("ndi")) {
@@ -261,14 +263,14 @@ QString Channel::liveDescription() {
         if (name.isEmpty()) name = clean(m_cfg.name);
         return QStringLiteral(
             "errorignore name=lv_in ! queue name=out_vq leaky=downstream max-size-buffers=5 ! videoconvert ! video/x-raw,format=UYVY "
-            "! ndisinkcombiner name=out_comb ! ndisink name=out_sink ndi-name=\"%1\" "
+            "! ndisinkcombiner name=out_comb ! ndisink name=out_sink async=false ndi-name=\"%1\" "
             "errorignore name=la_in ! queue name=out_aq leaky=downstream ! audioconvert ! audio/x-raw,format=F32LE ! out_comb.audio").arg(name);
     }
     const EncoderFactory::Choice enc = EncoderFactory::pick(QStringLiteral("auto"), m_cfg.width, m_cfg.height, m_cfg.fps, m_cfg.live.srtKbps);
     if (enc.name.isEmpty()) return {};
     return QStringLiteral(
         "errorignore name=lv_in ! queue name=out_vq leaky=downstream max-size-buffers=5 ! %1 ! h264parse config-interval=-1 "
-        "! mpegtsmux name=out_mux alignment=7 ! srtsink name=out_sink uri=\"%2\" wait-for-connection=false sync=false "
+        "! mpegtsmux name=out_mux alignment=7 ! srtsink name=out_sink uri=\"%2\" wait-for-connection=false sync=false async=false "
         "errorignore name=la_in ! queue name=out_aq leaky=downstream ! audioconvert ! audioresample ! avenc_aac bitrate=128000 ! aacparse ! out_mux.")
         .arg(enc.launch, clean(srtUri(m_cfg.live.srtAddress)));
 }
