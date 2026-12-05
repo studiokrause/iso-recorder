@@ -4,14 +4,18 @@ Version numbers: 0.1, 0.2, … (version plan: `instrukcja_koncowa.md`, chapter 6
 
 ## 3.9
 
+- Changed after the first 3.9 build without changing the number (the release files were replaced):
+  the marker button (**ADD MARKER**) moved from the header to the *Selected channels* panel, which now has two rows (REC,
+  PAUSE, STOP; SPLIT, SPLIT TO FOLDER, ADD MARKER). It adds the marker to the selected
+  channels (not to all recording ones). The `M` key does the same; “all recording channels” stays as a shortcut without
+  a default key and in OSC, MIDI and Companion. The **View** caption is back in the header.
 - **Timecode** from the computer clock for the first frame, counting the frames of the file afterwards (a pause leaves no
   gap); drop-frame at 29.97 and 59.94. MOV files carry a timecode track; MP4, MKV and MPEG-TS do not (`mp4mux` writes
   none), their timecode is in the `.json` sidecar. Channels started together get the same timecode.
-- **Markers while recording**: **Marker** button in the header, `M` key (selected channels: their own shortcut), OSC
+- **Markers while recording**: **ADD MARKER** button, `M` key (selected channels), OSC
   `/isorec/marker`, `/isorec/selected/marker`, `/isorec/ch/N/marker` with an optional name, MIDI commands 92 and 93,
   Companion action and presets. Stored in the sidecar at once, exported on stop to `*.markers.edl` (DaVinci Resolve) and
   `*.premiere.xml` (Premiere Pro).
-- The **View** caption in the header was removed to make room for the Marker button.
 - ISO GrowingPlayer (its next version) shows the markers on the timeline.
 - Test: `tests\markers_test.ps1`; argument `--marker-every`.
 - Not checked: importing the EDL and XML into Resolve / Premiere, timecode from SDI (no DeckLink card), a physical MIDI

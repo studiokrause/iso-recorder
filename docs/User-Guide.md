@@ -104,9 +104,9 @@ timecode. MOV files carry a timecode track; MP4, MKV and MPEG-TS do not — thei
 If your editing program needs the timecode inside the file, record to MOV.
 Stream copy gets timecode only when the sender announces one of the frame rates above.
 
-**Markers** are added to all recording channels with the **Marker** button in the header or the `M` key; to the selected
-channels with their own shortcut (no default key); and with OSC, MIDI or Companion, where one channel and a marker name
-can be chosen too. A marker added during a pause lands where the pause began.
+**Markers** are added to the selected channels that are recording with the **ADD MARKER** button in the *Selected channels*
+panel or the `M` key. Adding to all recording channels has its own shortcut (no default key). OSC, MIDI and Companion
+offer all recording channels or the selected ones; OSC and Companion also one channel and a marker name. A marker added during a pause lands where the pause began.
 
 Markers are written to the sidecar at once (ISO GrowingPlayer can show them while the file grows). When the recording
 stops, two more files appear next to it:
@@ -160,7 +160,7 @@ action.
 |---|---|
 | `R` / `P` / `S` / `X` | REC / PAUSE / STOP / SPLIT of the active channel |
 | `Space` | select or deselect the active channel |
-| `M` | add a marker to the recording channels |
+| `M` | add a marker to the selected channels |
 | `Left` / `Right` | previous / next channel |
 | `Del` / `Shift+Del` | remove the active channel / the selected channels |
 | `Ctrl+D` | duplicate the selected channels |
@@ -169,7 +169,7 @@ action.
 | `Ctrl+S` / `Ctrl+Shift+S` | save list / save as |
 | `Ctrl+1` … `Ctrl+5` | view 2×2, 3×3, 4×4, 2+8, list |
 
-REC / PAUSE / STOP / SPLIT and marker of the selected channels, listening, add source, split to new folder and the windows
+REC / PAUSE / STOP / SPLIT of the selected channels, a marker in all recording channels, listening, add source, split to new folder and the windows
 (recordings, disks, settings, event log) have no default key; assign your own.
 
 ### OSC

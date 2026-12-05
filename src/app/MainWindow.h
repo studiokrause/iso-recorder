@@ -106,6 +106,7 @@ private:
     KeyButton* m_btnSelect[5]{};
     KeyButton* m_btnAdd;
     KeyButton* m_btnSplitFolder = nullptr;
+    KeyButton* m_btnMarker = nullptr;
     QLabel* m_count;
     QLabel* m_legend;
 

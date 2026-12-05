@@ -58,7 +58,8 @@ void KeyButton::paintEvent(QPaintEvent*) {
     p.setBrush(fg);
     const double cx = width() / 2.0;
     const bool hasGlyph = m_glyph != None;
-    const double gy = 6;   // gorna krawedz symbolu
+    const double drop = qMax(0.0, (height() - 38) / 2.0);   // wieksze przyciski: symbol i napis na srodku
+    const double gy = 6 + drop;   // gorna krawedz symbolu
     switch (m_glyph) {
     case Dot: p.drawEllipse(QRectF(cx - 5.5, gy, 11, 11)); break;
     case Square: p.drawRect(QRectF(cx - 5.5, gy, 11, 11)); break;
@@ -92,7 +93,7 @@ void KeyButton::paintEvent(QPaintEvent*) {
     p.setPen(fg);
     const bool twoLines = text().contains(QLatin1Char('\n'));
     p.setFont(m_compact || twoLines ? Theme::font(9, QFont::Bold, 0.4) : Theme::font(10, QFont::Bold, 0.7));
-    const QRect tr = hasGlyph ? QRect(0, 20, width(), 15) : rect();
+    const QRect tr = hasGlyph ? QRect(0, 20 + int(drop), width(), 15) : rect();
     p.drawText(tr, Qt::AlignCenter, text());
 }
 

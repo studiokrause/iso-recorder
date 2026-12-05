@@ -541,6 +541,8 @@ const Row rows[] = {
      "%1: ascolto non riuscito — %2", "%1 : écoute impossible — %2"},
     {"Marker", "Marker", "Marker", "Marcador", "Marcatore", "Marqueur"},
     {"marker", "marker", "Marker", "marcador", "marcatore", "marqueur"},
+    {"ADD\nMARKER", "DODAJ\nMARKER", "MARKER\nSETZEN", "AÑADIR\nMARCADOR", "AGGIUNGI\nMARCATORE", "AJOUTER\nMARQUEUR"},
+    {"Add a marker to the selected channels", "Dodaj marker w zaznaczonych kanałach", "Marker in den ausgewählten Kanälen setzen", "Añadir un marcador a los canales seleccionados", "Aggiungi un marcatore ai canali selezionati", "Ajouter un marqueur aux canaux sélectionnés"},
     {"Add a marker to the recording channels", "Dodaj marker w nagrywających kanałach", "Marker in den aufnehmenden Kanälen setzen", "Añadir un marcador a los canales que graban", "Aggiungi un marcatore ai canali in registrazione", "Ajouter un marqueur aux canaux en enregistrement"},
     {"%1 added (%2 channels)", "%1: dodany (kanały: %2)", "%1 gesetzt (Kanäle: %2)", "%1 añadido (canales: %2)", "%1 aggiunto (canali: %2)", "%1 ajouté (canaux : %2)"},
     {"No channel is recording — no marker added", "Żaden kanał nie nagrywa — marker nie został dodany", "Kein Kanal nimmt auf — kein Marker gesetzt", "Ningún canal está grabando: no se añadió ningún marcador", "Nessun canale sta registrando: nessun marcatore aggiunto", "Aucun canal n'enregistre : aucun marqueur ajouté"},

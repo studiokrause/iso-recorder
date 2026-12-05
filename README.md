@@ -151,7 +151,7 @@ tab → list view.* Open a still below to look at it in full size.
   on one clock, so the files share a common zero point.
 - **Timecode** from the computer clock: a timecode track in MOV (drop-frame for 29.97 / 59.94); for every format it is also listed in the
   sidecar file.
-- **Markers** while recording — the **Marker** button, the `M` key, OSC, MIDI or Companion — saved in the sidecar file and
+- **Markers** while recording — the **ADD MARKER** button of the selected channels, the `M` key, OSC, MIDI or Companion — saved in the sidecar file and
   exported for DaVinci Resolve (EDL) and Premiere Pro (XML).
 - **Sidecar `.json`** next to every recording: clock time of the first and last frame, parts, pauses, signal losses,
   timecode and markers.
@@ -200,7 +200,7 @@ tab → list view.* Open a still below to look at it in full size.
   select all / none / invert, markers, and the view (2×2, 3×3, 4×4, 2+8, list). Status comes back as standard `/isorec/...` paths.
 - **MIDI** with **MIDI learn**: a list of all commands in Settings, assign any note or controller to each; button lights are sent back to the controller.
 - **Stream Deck** through a **Bitfocus Companion** module (included): actions, feedbacks, variables and ready-made button presets.
-- **Markers**: from the Marker button, the keyboard, OSC, MIDI notes 92 / 93 and the Companion module.
+- **Markers**: from the ADD MARKER button, the keyboard, OSC, MIDI notes 92 / 93 and the Companion module.
 - **Keyboard**: editable shortcuts for transport, markers, selection, lists and views ([default keys](docs/User-Guide.md#keyboard)).
 - Full reference: [docs/Remote-Control.md](docs/Remote-Control.md).
 

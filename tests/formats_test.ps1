@@ -30,7 +30,7 @@ function Record($appArgs, $seconds, $sender) {
         if ($sender -and $snd.HasExited) { $snd = Start-Process ffmpeg -ArgumentList $sender -PassThru -WindowStyle Hidden }
         if ((Get-Date) -gt $until) { $p.Kill() }
     }
-    if ($snd -and -not $snd.HasExited) { $snd.Kill() }
+    if ($snd -and -not $snd.HasExited) { try { $snd.Kill() } catch { } }     # nadajnik moze wlasnie konczyc sie sam
     $out
 }
 function Probe($file) {
