@@ -113,8 +113,10 @@ export function buildPresets(label) {
 		presets[id] = btn(`Selection: ${what}`, text, [{ actionId: 'selection', options: { what } }])
 		selection.push(id)
 	}
+	presets.marker_all = btn('Marker: recording channels', 'MARKER', [{ actionId: 'marker', options: { target: 'all', name: '' } }])
+	presets.marker_selected = btn('Marker: selected channels', 'MARKER\nSELECTED', [{ actionId: 'marker', options: { target: 'selected', name: '' } }])
 	presets.selection_count = btn('Selection: count', `SELECTED\n${v('selected_count')}`, [])
-	selection.push('selection_count')
+	selection.push('marker_all', 'marker_selected', 'selection_count')
 	sections.push({
 		id: 'selected',
 		name: 'Selected channels',

@@ -1,4 +1,5 @@
 #include "SettingsDialog.h"
+#include "util/FrameRate.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -186,7 +187,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, RemoteControl* remote) : QDialog
     const AppSettings::DefaultFormat defFmt = AppSettings::defaultFormat();
     m_format = new QComboBox;
     const struct { int w, h; const char* ratio; } formats[] = {
-        {1280, 720, "16:9"}, {1920, 1080, "16:9"}, {1024, 768, "4:3"}, {720, 1280, "9:16"}, {1920, 800, "2.40:1"}, {1080, 1080, "1:1"}};
+        {1280, 720, "16:9"}, {1920, 1080, "16:9"}, {3840, 2160, "16:9"}, {1024, 768, "4:3"}, {720, 1280, "9:16"}, {1920, 800, "2.40:1"}, {1080, 1080, "1:1"}};
     for (const auto& f : formats)
         m_format->addItem(QStringLiteral("%1 × %2  ·  %3").arg(f.w).arg(f.h).arg(QLatin1String(f.ratio)), QSize(f.w, f.h));
     if (m_format->findData(QSize(defFmt.width, defFmt.height)) < 0)
@@ -194,8 +195,8 @@ SettingsDialog::SettingsDialog(QWidget* parent, RemoteControl* remote) : QDialog
     m_format->setCurrentIndex(m_format->findData(QSize(defFmt.width, defFmt.height)));
     row(T("Video format"), m_format);
     m_fps = new QComboBox;
-    for (int f : {24, 25, 30, 50, 60}) m_fps->addItem(T("%1 fps").arg(f), f);
-    if (m_fps->findData(defFmt.fps) < 0) m_fps->addItem(T("%1 fps").arg(defFmt.fps), defFmt.fps);
+    for (int f : FrameRate::kChoices) m_fps->addItem(T("%1 fps").arg(FrameRate::label(f)), f);
+    if (m_fps->findData(defFmt.fps) < 0) m_fps->addItem(T("%1 fps").arg(FrameRate::label(defFmt.fps)), defFmt.fps);
     m_fps->setCurrentIndex(m_fps->findData(defFmt.fps));
     row(T("Frame rate"), m_fps);
 
@@ -221,7 +222,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, RemoteControl* remote) : QDialog
     });
 
     m_videoRate = new QComboBox;
-    for (int mb : {2, 4, 6, 8, 12, 20, 35, 50}) m_videoRate->addItem(QStringLiteral("%1 Mb/s").arg(mb), mb * 1000);
+    for (int mb : {2, 4, 6, 8, 12, 20, 35, 50, 80, 100}) m_videoRate->addItem(QStringLiteral("%1 Mb/s").arg(mb), mb * 1000);
     m_videoRate->setCurrentIndex(qMax(0, m_videoRate->findData(def.videoKbps)));
     row(T("Video bitrate"), m_videoRate);
     m_videoRate->setEnabled(!EncoderFactory::fixedBitrate(m_codec->currentData().toString()));
@@ -340,7 +341,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, RemoteControl* remote) : QDialog
 
     // ---- MIDI learn: lista polecen z przypisaniem; dwuklik albo "Learn" i nacisniecie przycisku na kontrolerze
     v->addWidget(note(T("MIDI mapping: select a command, press Learn and then press a button (or turn a knob) on the controller. "
-                        "Notes and controller numbers (CC) both work. By default the commands use notes 0–91.")));
+                        "Notes and controller numbers (CC) both work. By default the commands use notes 0–93.")));
     m_bindings = RemoteControl::parseBindings(rc.midiMap);
     m_midiTable = new QTableWidget(RemoteControl::kMidiCommands, 2);
     m_midiTable->setHorizontalHeaderLabels({T("Command"), T("MIDI message")});

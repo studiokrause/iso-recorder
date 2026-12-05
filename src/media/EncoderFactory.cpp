@@ -1,4 +1,5 @@
 #include "EncoderFactory.h"
+#include "util/FrameRate.h"
 
 #include <QHash>
 #include <gst/gst.h>
@@ -49,14 +50,14 @@ bool present(const char* name) {
 
 QString launchFor(const Candidate& c, int fps, int kbps) {
     return QStringLiteral("videoconvert ! video/x-raw,format=%1 ! ").arg(QLatin1String(c.format)) +
-           QString::fromLatin1(c.args).arg(kbps).arg(fps).arg(qint64(kbps) * 1000);
+           QString::fromLatin1(c.args).arg(kbps).arg(FrameRate::nominal(fps)).arg(qint64(kbps) * 1000);
 }
 
 // Kilka klatek przez prawdziwy enkoder; EOS = dziala, blad albo brak odpowiedzi w 3 s = nie dziala.
 bool trial(const Candidate& c, int w, int h, int fps, int kbps) {
-    const QString desc = QStringLiteral("videotestsrc num-buffers=10 ! video/x-raw,width=%1,height=%2,framerate=%3/1 ! %4 "
+    const QString desc = QStringLiteral("videotestsrc num-buffers=10 ! video/x-raw,width=%1,height=%2,framerate=%3 ! %4 "
                                         "! %5 ! fakesink")
-                             .arg(w).arg(h).arg(fps).arg(launchFor(c, fps, kbps), QLatin1String(parserFor(c.codec)));
+                             .arg(w).arg(h).arg(FrameRate::caps(fps), launchFor(c, fps, kbps), QLatin1String(parserFor(c.codec)));
     GError* err = nullptr;
     GstElement* p = gst_parse_launch(desc.toUtf8().constData(), &err);
     if (!p || err) {

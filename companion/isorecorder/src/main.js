@@ -127,6 +127,27 @@ export default class IsoRecorderInstance extends InstanceBase {
 				options: [{ id: 'command', type: 'dropdown', label: 'Command', default: 'rec', choices: transportChoices }],
 				callback: async ({ options }) => this.client.send(`/isorec/selected/${options.command}`),
 			},
+			marker: {
+				name: 'Marker: recording / selected channels / one channel',
+				description: 'Adds a marker to the channels that are recording. An empty name gives "Marker N".',
+				options: [
+					{
+						id: 'target',
+						type: 'dropdown',
+						label: 'Channels',
+						default: 'all',
+						choices: [{ id: 'all', label: 'All recording channels' }, { id: 'selected', label: 'Selected channels' }, ...channelChoices],
+					},
+					{ id: 'name', type: 'textinput', label: 'Marker name', default: '' },
+				],
+				callback: async ({ options }) => {
+					const t = options.target
+					const path = t === 'all' ? '/isorec/marker' : t === 'selected' ? '/isorec/selected/marker' : `/isorec/ch/${t}/marker`
+					const name = String(options.name ?? '').trim()
+					if (name) this.client.send(path, name)
+					else this.client.send(path)
+				},
+			},
 			selection: {
 				name: 'Selection: all / none / invert',
 				options: [

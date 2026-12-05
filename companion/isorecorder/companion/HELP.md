@@ -15,6 +15,7 @@ Controls **ISO Recorder 3.5 or newer (the 2+8 view needs 3.6)** from Bitfocus Co
 - **Channel: REC if idle, STOP if recording** — one button for both.
 - **Selected channels** REC / STOP / PAUSE / SPLIT — all selected channels at the same moment.
 - **Selection** — select all, none, invert.
+- **Marker** — on the recording channels, the selected ones or one channel, with an optional name (ISO Recorder 3.9+).
 - **View** — 2x2, 3x3, 4x4, 2+8, list.
 
 ## Feedbacks

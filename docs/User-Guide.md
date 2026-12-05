@@ -1,6 +1,6 @@
 # ISO Recorder — User guide
 
-Version 3.7.
+Version 3.9.
 
 ## Contents
 
@@ -8,6 +8,7 @@ Version 3.7.
 - [Views and the window](#views-and-the-window)
 - [Inputs](#inputs)
 - [Recording and encoding](#recording-and-encoding)
+- [Timecode and markers](#timecode-and-markers)
 - [Multiple recording locations](#multiple-recording-locations)
 - [Scheduler](#scheduler)
 - [Live output](#live-output)
@@ -69,8 +70,9 @@ The **View** buttons in the header switch between five layouts:
 | **Test generator** | bars, patterns, digital and analog clock, tone and ticks |
 | **None** | the channel stays in the list but is off |
 
-Every channel has its own video format (720p to 1080p, other aspect ratios are letterboxed) and frame rate
-(24, 25, 30, 50, 60 fps). **Reconnect source** restarts a device that hangs. Up to **16 channels**, each an
+Every channel has its own video format (720p, 1080p, 2160p and other aspect ratios, letterboxed) and frame rate
+(23.976, 24, 25, 29.97, 30, 50, 59.94, 60 fps). Scaling runs on the graphics card (Direct3D 11) when it can.
+4K needs much more from the encoder: test the number of channels on your computer before a production. **Reconnect source** restarts a device that hangs. Up to **16 channels**, each an
 independent pipeline.
 
 ## Recording and encoding
@@ -93,6 +95,27 @@ independent pipeline.
   (`{index:02}` and `{part:03}` pad with zeros).
 - **Defaults for new channels** (folder, container, codec, encoder, bitrate, format) are set in **Settings**.
   **Apply to selected channels** copies the Output settings of the active channel.
+
+## Timecode and markers
+
+**Timecode** starts at the time of day of the first recorded frame (computer clock) and then counts the frames of the
+file, so a pause leaves no gap in it. 29.97 and 59.94 fps use drop-frame. Channels started together get the same
+timecode. MOV files carry a timecode track; MP4, MKV and MPEG-TS do not — their timecode is in the `.json` sidecar.
+If your editing program needs the timecode inside the file, record to MOV.
+Stream copy gets timecode only when the sender announces one of the frame rates above.
+
+**Markers** are added to all recording channels with the **Marker** button in the header or the `M` key; to the selected
+channels with their own shortcut (no default key); and with OSC, MIDI or Companion, where one channel and a marker name
+can be chosen too. A marker added during a pause lands where the pause began.
+
+Markers are written to the sidecar at once (ISO GrowingPlayer can show them while the file grows). When the recording
+stops, two more files appear next to it:
+
+- `<name>.markers.edl` — DaVinci Resolve: right-click the timeline in the media pool → *Timelines → Import → Timeline
+  markers from EDL*.
+- `<name>.premiere.xml` — Premiere Pro: *File → Import*; the sequence carries the markers.
+
+The two export formats follow the published layouts but have not been verified in those programs yet.
 
 ## Multiple recording locations
 
@@ -137,6 +160,7 @@ action.
 |---|---|
 | `R` / `P` / `S` / `X` | REC / PAUSE / STOP / SPLIT of the active channel |
 | `Space` | select or deselect the active channel |
+| `M` | add a marker to the recording channels |
 | `Left` / `Right` | previous / next channel |
 | `Del` / `Shift+Del` | remove the active channel / the selected channels |
 | `Ctrl+D` | duplicate the selected channels |
@@ -145,13 +169,13 @@ action.
 | `Ctrl+S` / `Ctrl+Shift+S` | save list / save as |
 | `Ctrl+1` … `Ctrl+5` | view 2×2, 3×3, 4×4, 2+8, list |
 
-REC / PAUSE / STOP / SPLIT of the selected channels, listening, add source, split to new folder and the windows
+REC / PAUSE / STOP / SPLIT and marker of the selected channels, listening, add source, split to new folder and the windows
 (recordings, disks, settings, event log) have no default key; assign your own.
 
 ### OSC
 
-UDP, default port 8000: transport and selection of every channel and of the selected channels, the view (including
-2+8), with status sent back. [OSC reference](Remote-Control.md#osc).
+UDP, default port 8000: transport and selection of every channel and of the selected channels, markers, the view
+(including 2+8), with status sent back. [OSC reference](Remote-Control.md#osc).
 
 ### Bitfocus Companion and Stream Deck
 
@@ -160,7 +184,7 @@ The included Companion module has actions, feedbacks, variables and ready-made b
 
 ### MIDI
 
-Notes or control changes with **MIDI learn** for all 92 commands, and button lights sent back to the controller.
+Notes or control changes with **MIDI learn** for all 94 commands, and button lights sent back to the controller.
 [MIDI reference](Remote-Control.md#midi).
 
 Remote control is off until you switch it on in **Settings → Remote control**. OSC has no password: use it on a trusted

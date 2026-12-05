@@ -2,6 +2,31 @@
 
 Version numbers: 0.1, 0.2, … (version plan: `instrukcja_koncowa.md`, chapter 6).
 
+## 3.9
+
+- **Timecode** from the computer clock for the first frame, counting the frames of the file afterwards (a pause leaves no
+  gap); drop-frame at 29.97 and 59.94. MOV files carry a timecode track; MP4, MKV and MPEG-TS do not (`mp4mux` writes
+  none), their timecode is in the `.json` sidecar. Channels started together get the same timecode.
+- **Markers while recording**: **Marker** button in the header, `M` key (selected channels: their own shortcut), OSC
+  `/isorec/marker`, `/isorec/selected/marker`, `/isorec/ch/N/marker` with an optional name, MIDI commands 92 and 93,
+  Companion action and presets. Stored in the sidecar at once, exported on stop to `*.markers.edl` (DaVinci Resolve) and
+  `*.premiere.xml` (Premiere Pro).
+- The **View** caption in the header was removed to make room for the Marker button.
+- ISO GrowingPlayer (its next version) shows the markers on the timeline.
+- Test: `tests\markers_test.ps1`; argument `--marker-every`.
+- Not checked: importing the EDL and XML into Resolve / Premiere, timecode from SDI (no DeckLink card), a physical MIDI
+  controller and a real Companion.
+
+## 3.8
+
+- **Frame rates 23.976, 29.97 and 59.94** besides 24 / 25 / 30 / 50 / 60.
+- **3840×2160** channel format; recording bitrates up to 100 Mb/s, live output up to 50 Mb/s.
+- **Scaling and conversion on the graphics card** (Direct3D 11) for sources and screen capture, with the CPU path as a
+  fallback (`ISOREC_NO_GPU=1` forces it). Measured on i5-8400T / UHD 630, 250 frames of I420 4K scaled to 1080p: 13.7 s of
+  CPU time on the processor, 0.7 s with the card. For NV12 sources both paths cost little.
+- Test: `testsormats_test.ps1`.
+- Not checked: NVIDIA and AMD cards, several 4K channels at once.
+
 ## 3.7
 
 - **Fix: only the splash screen appeared after installation** (user reports). The packages did not contain the Visual C++

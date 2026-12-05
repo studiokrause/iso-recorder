@@ -1,4 +1,5 @@
 #include "AppSettings.h"
+#include "util/FrameRate.h"
 
 #include <QSettings>
 
@@ -32,7 +33,7 @@ AppSettings::DefaultFormat AppSettings::defaultFormat() {
     DefaultFormat f;
     f.width = qBound(160, s.value(QStringLiteral("defaults/width"), f.width).toInt(), 7680);
     f.height = qBound(120, s.value(QStringLiteral("defaults/height"), f.height).toInt(), 4320);
-    f.fps = qBound(1, s.value(QStringLiteral("defaults/fps"), f.fps).toInt(), 120);
+    f.fps = FrameRate::clamp(s.value(QStringLiteral("defaults/fps"), f.fps).toInt());
     return f;
 }
 

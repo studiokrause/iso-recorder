@@ -162,8 +162,8 @@ QWidget* MainWindow::buildHeader() {
     vs->addWidget(cap(T("Session")));
     vs->addWidget(m_session = label(T("New session"), "proj"));
     vs->addStretch();
-    QFrame* c = cell("cell", vs, 18);
-    c->setMinimumWidth(170);
+    QFrame* c = cell("cell", vs, 12);
+    c->setMinimumWidth(140);
     c->setCursor(Qt::PointingHandCursor);       // klik = zmiana nazwy sesji
     c->installEventFilter(this);
     m_sessionCell = c;
@@ -180,8 +180,8 @@ QWidget* MainWindow::buildHeader() {
     m_recBadge->hide();
     vr->addLayout(hr);
     vr->addStretch();
-    c = cell("cell", vr, 18);
-    c->setMinimumWidth(280);
+    c = cell("cell", vr, 12);
+    c->setMinimumWidth(262);
     h->addWidget(c);
 
     auto* vt = new QVBoxLayout;
@@ -191,7 +191,7 @@ QWidget* MainWindow::buildHeader() {
     vt->addWidget(m_rtc = label(QStringLiteral("00:00:00:00"), "tcSmall"));
     m_rtc->setMinimumWidth(150);
     vt->addStretch();
-    h->addWidget(cell("cell", vt, 18));
+    h->addWidget(cell("cell", vt, 12));
 
     auto* vd = new QVBoxLayout;
     vd->setSpacing(3);
@@ -207,8 +207,8 @@ QWidget* MainWindow::buildHeader() {
     m_diskBar->setRange(0, 1000);
     vd->addWidget(m_diskBar);
     vd->addStretch();
-    c = cell("cell", vd, 18);
-    c->setMinimumWidth(260);
+    c = cell("cell", vd, 12);
+    c->setMinimumWidth(240);
     c->setCursor(Qt::PointingHandCursor);       // klik = lista wszystkich dyskow i test zapisu
     c->installEventFilter(this);
     m_diskCell = c;
@@ -228,7 +228,7 @@ QWidget* MainWindow::buildHeader() {
         vv->addStretch();
         hs->addLayout(vv);
     }
-    h->addWidget(cell("cell", hs, 18));
+    h->addWidget(cell("cell", hs, 12));
 
     h->addStretch(1);
 
@@ -284,10 +284,16 @@ QWidget* MainWindow::buildHeader() {
     connect(recBtn, &QPushButton::clicked, this, [this, recBtn] { showRecordings(recBtn); });
     hv->addWidget(recBtn);
     hv->addSpacing(8);
+    auto* markBtn = new QPushButton(T("Marker"));
+    markBtn->setObjectName(QStringLiteral("vb"));
+    markBtn->setFocusPolicy(Qt::NoFocus);
+    markBtn->setMinimumWidth(QFontMetrics(Theme::font(11, QFont::DemiBold)).horizontalAdvance(markBtn->text()) + 30);
+    markBtn->setToolTip(T("Add a marker to the recording channels"));
+    connect(markBtn, &QPushButton::clicked, this, [this] { m_mgr->addMarker(m_mgr->channels()); });
+    hv->addWidget(markBtn);
+    hv->addSpacing(8);
     hv->addWidget(menuBtn);
-    hv->addSpacing(12);
-    hv->addWidget(cap(T("View")));
-    hv->addSpacing(10);
+    hv->addSpacing(12);     // bez podpisu "View": przyciski widokow sa czytelne same, a miejsce zajal przycisk Marker
     auto* group = m_viewGroup = new QButtonGroup(this);
     for (int n : {2, 3, 4}) {
         auto* b = new QPushButton(QStringLiteral("%1×%1").arg(n));
@@ -763,6 +769,8 @@ QList<ShortcutMap::Action> MainWindow::shortcutActions() {
     add("selectAll", T("Select all"), key("Ctrl+A"));
     add("selectNone", T("Select none"), key("Ctrl+Shift+A"));
     add("invert", T("Invert selection"), key("Ctrl+I"));
+    add("marker", T("Add a marker to the recording channels"), key("M"));
+    add("selectedMarker", selected + T("marker"));
     add("addSource", T("Add source"));
     add("newList", T("New list"), key("Ctrl+N"));
     add("loadList", T("Load list…"), key("Ctrl+O"));
@@ -812,6 +820,8 @@ bool MainWindow::runShortcut(const QString& id) {
     else if (id == QLatin1String("selectAll")) m_mgr->selectAll();
     else if (id == QLatin1String("selectNone")) m_mgr->selectNone();
     else if (id == QLatin1String("invert")) m_mgr->invertSelection();
+    else if (id == QLatin1String("marker")) m_mgr->addMarker(m_mgr->channels());
+    else if (id == QLatin1String("selectedMarker")) m_mgr->addMarker(m_mgr->selected());
     else if (id == QLatin1String("addSource")) m_mgr->addChannel();
     else if (id == QLatin1String("newList")) newList();
     else if (id == QLatin1String("loadList")) loadList();

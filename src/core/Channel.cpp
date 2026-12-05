@@ -8,6 +8,9 @@
 #include "Lang.h"
 #include "media/Devices.h"
 #include "media/EncoderFactory.h"
+#include "media/Scaler.h"
+#include "util/FrameRate.h"
+#include "util/Timecode.h"
 #include "util/FileNameTemplate.h"
 
 #include <QDir>
@@ -145,7 +148,7 @@ void Channel::setFormat(int width, int height) {
 }
 
 void Channel::setFps(int fps) {
-    fps = qBound(1, fps, 120);
+    fps = FrameRate::clamp(fps);
     if (fps == m_cfg.fps || !canEdit()) return;
     m_cfg.fps = fps;
     restart();
@@ -379,8 +382,8 @@ void Channel::setSelected(bool on) {
 }
 
 QString Channel::formatText() const {
-    if (m_cfg.width * 9 == m_cfg.height * 16) return QStringLiteral("%1p%2").arg(m_cfg.height).arg(m_cfg.fps);
-    return QStringLiteral("%1×%2p%3").arg(m_cfg.width).arg(m_cfg.height).arg(m_cfg.fps);
+    if (m_cfg.width * 9 == m_cfg.height * 16) return QStringLiteral("%1p%2").arg(m_cfg.height).arg(FrameRate::label(m_cfg.fps));
+    return QStringLiteral("%1×%2p%3").arg(m_cfg.width).arg(m_cfg.height).arg(FrameRate::label(m_cfg.fps));
 }
 
 // Adres z pola ustawien -> URI zrodla. SRT: sam port = ten komputer czeka na nadawce (listener).
@@ -480,6 +483,8 @@ QString Channel::sourceDescription() const {
         return QLatin1Char('"') + s.replace(QLatin1Char('\\'), QStringLiteral("\\\\")).replace(QLatin1Char('"'), QStringLiteral("\\\"")) + QLatin1Char('"');
     };
     const QString size = QStringLiteral("width=%1,height=%2,pixel-aspect-ratio=1/1").arg(m_cfg.width).arg(m_cfg.height);
+    const QString fps = FrameRate::caps(m_cfg.fps);          // ulamek, np. "30000/1001"
+    const QString scale = Scaler::toSystem(size);
     const QString gain = QStringLiteral(" ! volume name=avol volume=%1").arg(QString::number(std::pow(10.0, m_cfg.in.gainDb / 20.0), 'f', 4));
     if (m_cfg.in.customSource()) {
         // NDI i WebRTC: ten sam tor co SRT/RTSP, ale zrodlem fallbacksrc jest gotowy odbiornik (makeNdiSource / makeWhepSource), ustawiany
@@ -489,9 +494,9 @@ QString Channel::sourceDescription() const {
         const bool whep = m_cfg.in.type == QLatin1String("whep");
         return QStringLiteral("fallbacksrc name=fs timeout=%4 restart-timeout=%5 retry-timeout=86400000000000 "
                               "enable-dummy=true immediate-fallback=true restart-on-eos=true "
-                              "fs. ! queue ! videoconvertscale add-borders=true ! videorate ! video/x-raw,%1,framerate=%2/1 ! tee name=tv "
+                              "fs. ! queue ! %1 ! videorate ! video/x-raw,framerate=%2 ! tee name=tv "
                               "fs. ! queue ! audioconvert ! audioresample%3 ! audio/x-raw,rate=48000,channels=2 ")
-            .arg(size).arg(m_cfg.fps).arg(gain)
+            .arg(scale, fps, gain)
             .arg(QStringLiteral("2000000000"))                                     // przejscie na obraz zastepczy po 2 s ciszy
             .arg(whep ? QStringLiteral("9000000000") : QStringLiteral("3000000000"));   // restart zrodla po 9 s (WebRTC: tyle trwa ICE)
     }
@@ -502,41 +507,40 @@ QString Channel::sourceDescription() const {
         return QStringLiteral("urisourcebin name=usb uri=%1 parse-streams=true "
                               "identity name=cvin ! tee name=cv allow-not-linked=true "
                               "identity name=cain ! tee name=ca allow-not-linked=true "
-                              "identity name=vraw ! videoconvertscale add-borders=true ! videorate ! video/x-raw,%2,framerate=%3/1 ! tee name=tv "
+                              "identity name=vraw ! %2 ! videorate ! video/x-raw,framerate=%3 ! tee name=tv "
                               "identity name=araw ! audioconvert ! audioresample%4 ! audio/x-raw,rate=48000,channels=2 ")
-            .arg(quoted(networkUri()), size).arg(m_cfg.fps).arg(gain);
+            .arg(quoted(networkUri()), scale, fps, gain);
     }
     if (m_cfg.in.isNetwork()) {
         // fallbacksrc sam dekoduje strumien, a przy zaniku podaje czarny obraz i cisze i laczy sie ponownie -
         // dalsza czesc pipeline'u (takze nagrywanie) nie widzi przerwy.
         return QStringLiteral("fallbacksrc name=fs uri=%1 timeout=2000000000 restart-timeout=3000000000 retry-timeout=86400000000000 "
                               "enable-dummy=true immediate-fallback=true "
-                              "fs. ! queue ! videoconvertscale add-borders=true ! videorate ! video/x-raw,%2,framerate=%3/1 ! tee name=tv "
+                              "fs. ! queue ! %2 ! videorate ! video/x-raw,framerate=%3 ! tee name=tv "
                               "fs. ! queue ! audioconvert ! audioresample%4 ! audio/x-raw,rate=48000,channels=2 ")
-            .arg(quoted(networkUri()), size).arg(m_cfg.fps).arg(gain);
+            .arg(quoted(networkUri()), scale, fps, gain);
     }
     if (m_cfg.in.type == QLatin1String("decklink")) {
         // Karta Blackmagic DeckLink: tryb obrazu wykrywany automatycznie, obraz z przeplotem jest rozplatany,
         // dzwiek pochodzi z tego samego wejscia karty (osadzony w HDMI / SDI).
         return QStringLiteral("decklinkvideosrc device-number=%1 mode=auto connection=auto ! queue ! deinterlace mode=auto "
-                              "! videoconvertscale add-borders=true ! videorate ! video/x-raw,%2,framerate=%3/1 ! tee name=tv "
+                              "! %2 ! videorate ! video/x-raw,framerate=%3 ! tee name=tv "
                               "decklinkaudiosrc device-number=%1 ! queue ! audioconvert ! audioresample%4 "
                               "! audio/x-raw,rate=48000,channels=2 ")
-            .arg(m_cfg.in.deckIndex).arg(size).arg(m_cfg.fps).arg(gain);
+            .arg(m_cfg.in.deckIndex).arg(scale, fps, gain);
     }
     QString video;
     if (m_cfg.in.type == QLatin1String("screen")) {
-        video = QStringLiteral("d3d11screencapturesrc monitor-index=%1 show-cursor=true ! capsfilter caps=\"video/x-raw(memory:D3D11Memory),framerate=%2/1\" "
-                               "! d3d11download ! videoconvertscale add-borders=true ! video/x-raw,%3")
-                    .arg(m_cfg.in.screenIndex).arg(m_cfg.fps).arg(size);
+        video = QStringLiteral("d3d11screencapturesrc monitor-index=%1 show-cursor=true ! capsfilter caps=\"video/x-raw(memory:D3D11Memory),framerate=%2\" ! %3")
+                    .arg(m_cfg.in.screenIndex).arg(fps, Scaler::fromD3D11(size));
     } else if (m_cfg.in.type == QLatin1String("window")) {
         // pojedyncze okno: Windows Graphics Capture; uchwyt jest szukany po tytule przy kazdym starcie kanalu
         const quint64 hwnd = Devices::findWindow(m_cfg.in.windowTitle);
         if (!hwnd) return {};
         video = QStringLiteral("d3d11screencapturesrc capture-api=wgc window-handle=%1 show-cursor=true "
-                               "! capsfilter caps=\"video/x-raw(memory:D3D11Memory),framerate=%2/1\" "
-                               "! d3d11download ! videoconvertscale add-borders=true ! videorate ! video/x-raw,%3,framerate=%2/1")
-                    .arg(hwnd).arg(m_cfg.fps).arg(size);
+                               "! capsfilter caps=\"video/x-raw(memory:D3D11Memory),framerate=%2\" "
+                               "! %3 ! videorate ! video/x-raw,framerate=%2")
+                    .arg(hwnd).arg(fps, Scaler::fromD3D11(size));
     } else if (m_cfg.in.type == QLatin1String("camera")) {
         // wybrany rozmiar obrazu kamery: surowy albo MJPEG w tym rozmiarze (decodebin rozpakuje)
         QString mode;
@@ -548,17 +552,16 @@ QString Channel::sourceDescription() const {
                 fields += QStringLiteral(",framerate=%1/%2").arg(rate.at(0).toInt()).arg(rate.at(1).toInt());
             mode = QStringLiteral(" ! capsfilter caps=\"video/x-raw,%1;image/jpeg,%1\"").arg(fields);
         }
-        video = QStringLiteral("mfvideosrc %1%4 ! decodebin ! videoconvertscale add-borders=true ! videorate ! video/x-raw,%2,framerate=%3/1")
-                    .arg(m_cfg.in.cameraPath.isEmpty() ? QString() : QStringLiteral("device-path=") + quoted(m_cfg.in.cameraPath))
-                    .arg(size).arg(m_cfg.fps).arg(mode);
+        video = QStringLiteral("mfvideosrc %1%2 ! decodebin ! %3 ! videorate ! video/x-raw,framerate=%4")
+                    .arg(m_cfg.in.cameraPath.isEmpty() ? QString() : QStringLiteral("device-path=") + quoted(m_cfg.in.cameraPath), mode, scale, fps);
     } else if (m_cfg.pattern >= ClockDigital) {
         // zegar: klatki rysuje program i podaje przez appsrc; videorate wyrownuje odstepy
         video = QStringLiteral("appsrc name=gen is-live=true format=time do-timestamp=true max-buffers=3 leaky-type=downstream "
-                               "caps=\"video/x-raw,format=BGRx,width=%1,height=%2,framerate=%3/1,pixel-aspect-ratio=1/1\" "
-                               "! videorate ! videoconvert ! video/x-raw,%4,framerate=%3/1")
-                    .arg(m_cfg.width).arg(m_cfg.height).arg(m_cfg.fps).arg(size);
+                               "caps=\"video/x-raw,format=BGRx,width=%1,height=%2,framerate=%3,pixel-aspect-ratio=1/1\" "
+                               "! videorate ! videoconvert ! video/x-raw,%4,framerate=%3")
+                    .arg(m_cfg.width).arg(m_cfg.height).arg(fps, size);
     } else {
-        video = QStringLiteral("videotestsrc is-live=true pattern=%1 ! video/x-raw,%2,framerate=%3/1").arg(m_cfg.pattern).arg(size).arg(m_cfg.fps);
+        video = QStringLiteral("videotestsrc is-live=true pattern=%1 ! video/x-raw,%2,framerate=%3").arg(m_cfg.pattern).arg(size, fps);
     }
     QString audio;
     if (m_cfg.in.audioType == QLatin1String("loopback") || m_cfg.in.audioType == QLatin1String("device")) {
@@ -878,9 +881,13 @@ void Channel::startPreview() {
         "ta. ! queue ! fakesink name=afake sync=false "
         "tv. ! queue leaky=downstream max-size-buffers=2 ! videorate name=pvrate drop-only=true max-rate=15 "
         // staly kadr 16:9 i kwadratowy piksel: videoconvertscale sam dopisuje czarne pasy dla innych proporcji
-        "! videoconvertscale add-borders=true "
+        "! %1 "
         "! capsfilter name=pvcaps caps=video/x-raw,format=BGRx,width=480,height=270,pixel-aspect-ratio=1/1 "
-        "! appsink name=preview sync=false max-buffers=1 drop=true");
+        "! appsink name=preview sync=false max-buffers=1 drop=true")
+        // duze kanaly (powyzej 1080p) pomniejsza do podgladu karta graficzna; mniejsze - procesor
+        .arg(m_cfg.width > 1920 && Scaler::gpuAvailable()
+                 ? QStringLiteral("videoconvert ! d3d11upload ! d3d11convert add-borders=true ! d3d11download ! videoconvert")
+                 : QStringLiteral("videoconvertscale add-borders=true"));
     ++m_gen;
 
     GError* err = nullptr;
@@ -974,7 +981,7 @@ void Channel::startPreview() {
     m_signalSeen = false;
     if (m_cfg.in.type == QLatin1String("test") && m_cfg.pattern >= ClockDigital) {
         pushClockFrame();
-        m_clockTimer.start(qMax(10, 1000 / qMax(1, m_cfg.fps)));
+        m_clockTimer.start(qMax(10, int(1000 / FrameRate::value(m_cfg.fps))));
     }
     setState(ChannelState::Preview);
     attachLive();
@@ -1182,7 +1189,7 @@ void Channel::pushClockFrame() {
         big.setBold(true);
         p.setFont(big);
         p.setPen(QColor(0xf0, 0xf0, 0xf0));
-        const int frame = t.msec() * qMax(1, m_cfg.fps) / 1000;
+        const int frame = t.msec() * FrameRate::nominal(m_cfg.fps) / 1000;
         p.drawText(QRectF(0, 0, w, h * 0.92), Qt::AlignCenter,
                    t.toString(QStringLiteral("HH:mm:ss")) + QStringLiteral(":%1").arg(frame, 2, 10, QLatin1Char('0')));
         p.setFont(small);
@@ -1424,6 +1431,9 @@ bool Channel::startRecording(const QString& session, int index) {
 
     m_recBase = G_MAXINT64;         // galaz jest dopieta, ale nic nie przechodzi do beginRecordingAt()
     m_recCopy = copy;
+    m_markers.clear();
+    m_tcShiftNs = 0;
+    m_tcFps = copy ? 0 : m_cfg.fps;        // kopia strumienia: klatkaz z formatu zrodla (recEvent)
     m_copyNeedKey = copy;
     m_copyStarted = !copy;
     m_recCodec = copy ? (m_copyVideo.load() == 2 ? QStringLiteral("h265") : QStringLiteral("h264")) : codec;
@@ -1498,6 +1508,16 @@ bool Channel::startRecording(const QString& session, int index) {
 void Channel::beginRecordingAt(quint64 clockNs) {
     if (!m_recBin || m_recStartClock) return;
     m_recStartClock = clockNs ? clockNs : clockNow();
+    {
+        // Wszystkie kanaly grupy dostaja te sama godzine dla tej samej chwili startu.
+        static quint64 clock = 0;
+        static QTime time;
+        if (clock != m_recStartClock) {
+            clock = m_recStartClock;
+            time = QTime::currentTime().addMSecs((qint64(m_recStartClock) - qint64(clockNow())) / 1000000);
+        }
+        m_tcStart = time;
+    }
     m_recBase = toRunning(m_recStartClock);
     m_recClock.start();
     m_recStartUtc = QDateTime::currentDateTimeUtc();
@@ -1727,6 +1747,47 @@ void Channel::split() {
     if (mux) gst_object_unref(mux);
 }
 
+QString Channel::timecodeAt(qint64 ns) const {
+    const int fps = m_tcFps.load();
+    if (fps <= 0 || !m_tcStart.isValid() || !m_recStartClock) return {};
+    return Timecode::at(m_tcStart.addMSecs(m_tcShiftNs.load() / 1000000), fps, ns);
+}
+
+bool Channel::addMarker(const QString& name, quint64 clockNs) {
+    if ((m_state != ChannelState::Recording && m_state != ChannelState::Paused) || !m_recBin || !m_recStartClock) return false;
+    const gint64 base = m_recBase.load();
+    if (base == G_MAXINT64) return false;           // kopia strumienia czeka jeszcze na pierwsza klatke kluczowa
+    qint64 ns = clockNs ? toRunning(clockNs) : runningTimeNow();
+    {
+        std::lock_guard<std::mutex> lock(m_pause.mutex);
+        if (m_pause.phase == PauseState::Paused || m_pause.phase == PauseState::ResumePending) ns = m_pause.startRt;
+        ns -= base + m_pause.total;
+    }
+    m_markers.append({qMax<qint64>(0, ns), name});
+    writeSidecar(false, QStringLiteral("in progress"));      // odtwarzacz widzi marker w trakcie nagrania
+    emit changed();
+    return true;
+}
+
+void Channel::writeMarkerFiles() const {
+    const int fps = m_tcFps.load();
+    if (m_markers.isEmpty() || fps <= 0 || m_recSidecar.isEmpty()) return;
+    const QFileInfo sidecar(m_recSidecar);
+    const QString title = sidecar.completeBaseName();
+    const QTime start = m_tcStart.addMSecs(m_tcShiftNs.load() / 1000000);
+    const qint64 duration = m_parts.isEmpty() ? m_markers.last().ns : m_parts.last().endNs;
+    const std::pair<QString, QString> files[] = {
+        {QStringLiteral(".markers.edl"), Markers::resolveEdl(title, m_markers, start, fps)},
+        {QStringLiteral(".premiere.xml"), Markers::premiereXml(title, m_markers, start, fps, duration, m_cfg.width, m_cfg.height)}};
+    QStringList dirs{sidecar.absolutePath()};
+    if (m_mirrorOn.load() && !m_mirrorFailed.load()) dirs << m_recBaseDir2;
+    for (const QString& dir : dirs)
+        for (const auto& [ext, text] : files) {
+            QFile f(QDir(dir).filePath(title + ext));
+            if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(text.toUtf8());
+        }
+}
+
 // Plik opisu nagrania obok plikow wideo: do synchronizacji w montazu i do diagnostyki.
 void Channel::writeSidecar(bool clean, const QString& reason) const {
     if (m_recSidecar.isEmpty()) return;
@@ -1738,6 +1799,7 @@ void Channel::writeSidecar(bool clean, const QString& reason) const {
                       {QStringLiteral("file"), QDir(QFileInfo(m_recSidecar).absolutePath()).relativeFilePath(p.file)},
                       {QStringLiteral("startMs"), double(p.startNs) / 1e6},
                       {QStringLiteral("bytes"), double(QFileInfo(p.file).size())}};
+        if (const QString tc = timecodeAt(p.startNs); !tc.isEmpty()) o.insert(QStringLiteral("timecode"), tc);
         if (p.endNs >= 0) o.insert(QStringLiteral("endMs"), double(p.endNs) / 1e6);
         parts.append(o);
     }
@@ -1747,6 +1809,10 @@ void Channel::writeSidecar(bool clean, const QString& reason) const {
         for (const auto& [at, len] : m_pause.pauses)
             pauses.append(QJsonObject{{QStringLiteral("atMs"), double(at) / 1e6}, {QStringLiteral("durationMs"), double(len) / 1e6}});
     }
+    QJsonArray markers;
+    for (const Marker& m : m_markers)
+        markers.append(QJsonObject{{QStringLiteral("atMs"), double(m.ns) / 1e6}, {QStringLiteral("name"), m.name},
+                                   {QStringLiteral("timecode"), timecodeAt(m.ns)}});
     const gint64 baseTime = m_pipeline ? gint64(gst_element_get_base_time(m_pipeline)) : 0;
     const QJsonObject root{
         {QStringLiteral("schema"), QStringLiteral("isorec.recording")},
@@ -1757,7 +1823,8 @@ void Channel::writeSidecar(bool clean, const QString& reason) const {
         {QStringLiteral("index"), m_recIndex},
         {QStringLiteral("source"), sourceText()},
         {QStringLiteral("video"), QJsonObject{{QStringLiteral("width"), m_cfg.width}, {QStringLiteral("height"), m_cfg.height},
-                                              {QStringLiteral("fps"), m_cfg.fps}, {QStringLiteral("codec"), m_recCodec},
+                                              {QStringLiteral("fps"), FrameRate::value(m_cfg.fps)}, {QStringLiteral("fpsNum"), FrameRate::num(m_cfg.fps)},
+                                              {QStringLiteral("fpsDen"), FrameRate::den(m_cfg.fps)}, {QStringLiteral("codec"), m_recCodec},
                                               {QStringLiteral("encoder"), m_encoderName}, {QStringLiteral("bitrateKbps"), m_cfg.out.videoKbps}}},
         {QStringLiteral("audio"), QJsonObject{{QStringLiteral("codec"), QStringLiteral("aac")}, {QStringLiteral("bitrateKbps"), m_cfg.out.audioKbps}}},
         {QStringLiteral("container"), m_recContainer},
@@ -1773,6 +1840,9 @@ void Channel::writeSidecar(bool clean, const QString& reason) const {
         {QStringLiteral("inProgress"), reason == QLatin1String("in progress")},
         {QStringLiteral("stopReason"), reason},
         {QStringLiteral("pauses"), pauses},
+        {QStringLiteral("timecode"), QJsonObject{{QStringLiteral("start"), timecodeAt(0)},
+                                                 {QStringLiteral("dropFrame"), Timecode::dropFrame(m_tcFps.load())}}},
+        {QStringLiteral("markers"), markers},
         {QStringLiteral("signalLosses"), m_recLosses},
         {QStringLiteral("secondFolder"), m_mirrorOn.load() ? QDir::toNativeSeparators(m_recBaseDir2) : QString()},
         {QStringLiteral("secondFolderFailed"), m_mirrorFailed.load()},
@@ -1815,6 +1885,7 @@ void Channel::finishRecording(bool clean, const QString& reason) {
     pollRecording();
     if (!m_parts.isEmpty() && m_parts.last().endNs < 0) m_parts.last().endNs = (m_recClock.elapsed() - m_pausedMs) * 1000000LL;
     writeSidecar(clean, reason);
+    writeMarkerFiles();
     Recovery::end(m_recSidecar);
     const QString file = m_recFile;
     m_mirrorMux = nullptr;
@@ -1957,6 +2028,16 @@ void Channel::pollRecording() {
 // a znaczniki buforow sa przeliczane segmentem zrodla na running-time i zapisywane jako czas od poczatku nagrania.
 GstPadProbeReturn Channel::recEvent(GstPadProbeInfo* info, bool video) {
     GstEvent* ev = GST_PAD_PROBE_INFO_EVENT(info);
+    if (video && GST_EVENT_TYPE(ev) == GST_EVENT_CAPS && m_recCopy.load()) {
+        // kopia strumienia: timecode liczony wg klatkazu nadawcy (gdy strumien go podaje i jest z listy programu)
+        GstCaps* caps = nullptr;
+        gst_event_parse_caps(ev, &caps);
+        gint num = 0, den = 0;
+        if (caps && !gst_caps_is_empty(caps) && gst_structure_get_fraction(gst_caps_get_structure(caps, 0), "framerate", &num, &den) &&
+            num > 0 && den > 0)
+            for (int code : FrameRate::kChoices)
+                if (std::abs(double(num) / den - FrameRate::value(code)) < 0.005) m_tcFps = code;
+    }
     if (GST_EVENT_TYPE(ev) != GST_EVENT_SEGMENT) return GST_PAD_PROBE_OK;
     const GstSegment* s = nullptr;
     gst_event_parse_segment(ev, &s);
@@ -2006,6 +2087,7 @@ GstPadProbeReturn Channel::recBuffer(GstPadProbeInfo* info, bool video) {
         if (video && m_copyNeedKey.load()) {
             if (delta) return GST_PAD_PROBE_DROP;
             m_copyNeedKey = false;
+            m_tcShiftNs = rt - base;
             m_recBase = rt;             // plik zaczyna sie od tej klatki
             base = rt;
             m_copyStarted = true;
@@ -2077,6 +2159,16 @@ GstPadProbeReturn Channel::recBuffer(GstPadProbeInfo* info, bool video) {
         GST_BUFFER_DTS(buf) = copy && !video ? GST_BUFFER_PTS(buf) : GST_CLOCK_TIME_NONE;     // dane surowe - DTS nada enkoder
     }
     if (discont) GST_BUFFER_FLAG_SET(buf, GST_BUFFER_FLAG_DISCONT);
+    // Timecode klatki: muxer MP4 / MOV tworzy z niego sciezke timecode. Zastepuje ewentualny timecode zrodla.
+    if (video) {
+        if (const int tcFps = m_tcFps.load(); tcFps > 0) {
+            while (GstVideoTimeCodeMeta* old = gst_buffer_get_video_time_code_meta(buf)) gst_buffer_remove_meta(buf, GST_META_CAST(old));
+            GstVideoTimeCode* tc = Timecode::make(m_tcStart.addMSecs(m_tcShiftNs.load() / 1000000), tcFps,
+                                                  Timecode::frameAt(rt - base - total, tcFps));
+            gst_buffer_add_video_time_code_meta(buf, tc);
+            gst_video_time_code_free(tc);
+        }
+    }
     GST_PAD_PROBE_INFO_DATA(info) = buf;
     return GST_PAD_PROBE_OK;
 }

@@ -16,6 +16,7 @@
 #include <gst/app/gstappsrc.h>
 #include <gst/gst.h>
 
+#include "Markers.h"
 #include "Schedule.h"
 
 enum class ChannelState { Idle, Preview, Recording, Paused, Finalizing, Waiting, Reconnecting, Error };
@@ -180,6 +181,9 @@ public:
     void stopRecording(quint64 clockNs = 0);
     void pauseRecording(quint64 clockNs = 0);    // plik zostaje otwarty, klatki z czasu pauzy nie trafiaja do pliku
     void resumeRecording(quint64 clockNs = 0);   // dalszy ciag w tym samym pliku, bez przerwy w znacznikach czasu
+    // Marker w biezacym miejscu nagrania (w pauzie: w miejscu, w ktorym zaczela sie pauza). false = kanal nie nagrywa.
+    bool addMarker(const QString& name, quint64 clockNs = 0);
+    int markerCount() const { return int(m_markers.size()); }
     void split();                    // zamknij biezacy plik i zacznij nastepny (na klatce kluczowej)
     void splitToFolder(const QString& dir);      // jak split, ale nastepna czesc trafia do podanego folderu
     // Odsluch: dzwiek kanalu idzie dodatkowo na wskazana karte dzwiekowa (puste id = domyslne wyjscie systemu).
@@ -258,6 +262,12 @@ private:
     static gchar* onFormatLocation(GstElement* mux, guint fragment, gpointer user);
     void finishRecording(bool clean, const QString& reason = {});
     void writeSidecar(bool clean, const QString& reason) const;
+    void writeMarkerFiles() const;          // eksport markerow do Resolve (EDL) i Premiere (XML) obok nagrania
+    QString timecodeAt(qint64 ns) const;    // timecode polozenia na osi nagrania; pusty, gdy klatkaz nieznany
+    QList<Marker> m_markers;                // watek GUI
+    QTime m_tcStart;                        // godzina pierwszej klatki; ustawiana przed m_recBase
+    std::atomic<int> m_tcFps{0};            // klatkaz timecode (kod FrameRate); 0 = bez timecode (kopia o nieznanym klatkazu)
+    std::atomic<qint64> m_tcShiftNs{0};     // kopia strumienia: plik zaczyna sie od klatki kluczowej po chwili startu
 
     ChannelConfig m_cfg;
     ChannelState m_state = ChannelState::Idle;

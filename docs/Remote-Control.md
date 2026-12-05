@@ -1,6 +1,6 @@
 # ISO Recorder — Remote control (OSC, MIDI, Stream Deck)
 
-Version 3.7. Control the recording from a lighting or show-control desk, a tablet (TouchOSC and similar), a MIDI
+Version 3.9. Control the recording from a lighting or show-control desk, a tablet (TouchOSC and similar), a MIDI
 controller or a Stream Deck (through Bitfocus Companion). All three ways use the same commands, so they behave the same.
 
 - [Quick start](#quick-start)
@@ -36,6 +36,9 @@ Default port **8000** (Settings). The program only listens on the port; send com
 | `/isorec/ch/N/select` | – | Toggle the selection of channel N |
 | `/isorec/ch/N/select/on`, `/select/off` | – | Select / deselect channel N |
 | `/isorec/selected/rec` `stop` `pause` `split` | – | The same, for **all selected channels** at the same moment |
+| `/isorec/marker` | optional name (string) | Add a marker to all recording channels |
+| `/isorec/selected/marker` | optional name | Add a marker to the selected channels that are recording |
+| `/isorec/ch/N/marker` | optional name | Add a marker to channel N |
 | `/isorec/select/all` | – | Select all channels |
 | `/isorec/select/none` | – | Clear the selection |
 | `/isorec/select/invert` | – | Invert the selection |
@@ -63,7 +66,7 @@ It can be combined with the reply, or the reply can be switched off.
 
 | Path | Type | Value |
 | --- | --- | --- |
-| `/isorec/version` | string | Program version, e.g. `3.7` |
+| `/isorec/version` | string | Program version, e.g. `3.9` |
 | `/isorec/session` | string | Session name (empty = unnamed) |
 | `/isorec/view` | string | `2x2`, `3x3`, `4x4`, `2+8` or `list` |
 | `/isorec/channels` | int | Number of channels |
@@ -109,7 +112,7 @@ cannot start a recording.
 
 ### MIDI learn
 
-**Settings → Remote control → MIDI mapping** lists all 92 commands with the message assigned to each one.
+**Settings → Remote control → MIDI mapping** lists all 94 commands with the message assigned to each one.
 
 1. Select a command in the list (or double-click it).
 2. Press **Learn** and press a button (or turn a knob) on the controller. The list shows the message that was received, for example
@@ -141,6 +144,8 @@ That makes a controller that sends control changes from its buttons (Korg nanoKO
 | 86 | Select none | on when nothing is selected |
 | 87 / 88 / 89 / 90 | View 2×2 / 3×3 / 4×4 / list | on for the current view |
 | 91 | View 2+8 | on for the current view |
+| 92 | Marker, recording channels | on when something is recording |
+| 93 | Marker, selected channels | on when a selected channel is recording |
 
 The lights are sent as Note On, velocity 127 (on) or 0 (off), only when they change, and all of them once after the settings are applied.
 Pad controllers (Akai APC/MPK, Novation Launchpad, Behringer X-Touch in note mode, …) fit this map as it is; with other controllers use MIDI learn.
@@ -153,9 +158,9 @@ for the status and gives you actions, feedbacks, variables and ready-made button
 
 ### Install the module
 
-The module is in the release as `isorecorder-3.7.0.tgz` (and in the program folder, `companion\`).
+The module is in the release as `isorecorder-3.9.0.tgz` (and in the program folder, `companion\`).
 
-1. Companion → **Modules** → *Import module package* → choose `isorecorder-3.7.0.tgz`.
+1. Companion → **Modules** → *Import module package* → choose `isorecorder-3.9.0.tgz`.
    (Alternatively unpack the folder `companion\isorecorder` into Companion's *developer modules* folder.)
 2. **Connections** → *Add connection* → **Studio Krause: ISO Recorder**.
 3. Set **ISO Recorder address** (`127.0.0.1` when Companion runs on the same computer) and the **OSC port** (as in Settings, 8000).
@@ -171,6 +176,7 @@ The module needs Node.js 22 or 26, which Companion includes.
 | Channel: REC / STOP / PAUSE / SPLIT / SELECT | channel 1–16; command (REC, STOP, PAUSE, SPLIT, SELECT toggle, Select, Deselect) |
 | Channel: REC if idle, STOP if recording | channel |
 | Selected channels: REC / STOP / PAUSE / SPLIT | command |
+| Marker: recording / selected channels / one channel | target, optional name |
 | Selection: all / none / invert | selection |
 | View: 2x2 / 3x3 / 4x4 / 2+8 / list | view |
 
@@ -204,7 +210,7 @@ Drag them from the **Presets** tab of the connection onto the Stream Deck page:
 - **Channels 1–4, 5–8, 9–12, 13–16** — for every channel: a *status tile* (name and time; red while recording, amber when paused,
   brown when reconnecting, dark red on error; a press starts or stops the channel), **REC**, **STOP**, **PAUSE**, **SPLIT**
   (REC and PAUSE light up) and **SELECT** (green when selected).
-- **Selected channels** — REC / STOP / PAUSE / SPLIT of the selected channels; **SELECT ALL**, **INVERT SELECTION**, **SELECT NONE**, and a counter of the selected channels.
+- **Selected channels** — REC / STOP / PAUSE / SPLIT of the selected channels; **SELECT ALL**, **INVERT SELECTION**, **SELECT NONE**, **MARKER** (all recording / selected), and a counter of the selected channels.
 - **View** — 2×2, 3×3, 4×4, 2+8, LIST (the current view is green).
 - **Status** — number of recording channels (`REC 3 / 8`, red when something records) and the program version.
 

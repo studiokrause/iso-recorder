@@ -117,7 +117,7 @@ tab → list view.* Open a still below to look at it in full size.
 | **Encoders** | NVIDIA NVENC, Intel Quick Sync, AMD AMF, Media Foundation; software fallback |
 | **Audio** | embedded audio of the source, WASAPI inputs and loopback; AAC; peak meters; monitoring on a chosen sound card |
 | **Live output** | NDI or SRT per channel, in parallel with recording |
-| **Control** | group REC / PAUSE / STOP / SPLIT on a common clock, scheduler, keyboard, OSC, MIDI, Bitfocus Companion |
+| **Control** | group REC / PAUSE / STOP / SPLIT on a common clock, markers, scheduler, keyboard, OSC, MIDI, Bitfocus Companion |
 | **Resilience** | automatic reconnection, signal-loss policies, redundant recording, spare volume, crash recovery |
 | **Interface** | multiview 2×2 / 3×3 / 4×4 / 2+8, list view, full-size preview; English, Polish, German, Spanish, Italian, French |
 
@@ -130,7 +130,7 @@ tab → list view.* Open a still below to look at it in full size.
 - **Blackmagic DeckLink** SDI / HDMI with automatic video-mode detection and deinterlacing
   *(implemented, not yet verified on hardware)*.
 - **UVC cameras and capture cards** with selectable resolution and frame rate; **screen** and single-**window** capture.
-- Per-channel raster (720p to 1080p and other aspect ratios with letterboxing) and frame rate: 24 / 25 / 30 / 50 / 60 fps.
+- Per-channel raster (720p to 2160p and other aspect ratios with letterboxing, scaled on the graphics card) and frame rate: 23.976 / 24 / 25 / 29.97 / 30 / 50 / 59.94 / 60 fps.
 - Input gain, audio from the source or from any WASAPI device, system-sound loopback.
 - Test generator with bars, patterns, a digital and an analog clock, tone and ticks — for line-up and latency checks.
 - A channel can be switched off without removing it from the list.
@@ -149,7 +149,12 @@ tab → list view.* Open a still below to look at it in full size.
 - **Splitting** on a key frame: by hand, every N minutes, every N GB, or into a new folder.
 - **Group transport**: REC, PAUSE, STOP and SPLIT for any selection of channels at the same instant; all channels run
   on one clock, so the files share a common zero point.
-- **Sidecar `.json`** next to every recording: clock time of the first and last frame, parts, pauses and signal losses.
+- **Timecode** from the computer clock: a timecode track in MOV (drop-frame for 29.97 / 59.94); for every format it is also listed in the
+  sidecar file.
+- **Markers** while recording — the **Marker** button, the `M` key, OSC, MIDI or Companion — saved in the sidecar file and
+  exported for DaVinci Resolve (EDL) and Premiere Pro (XML).
+- **Sidecar `.json`** next to every recording: clock time of the first and last frame, parts, pauses, signal losses,
+  timecode and markers.
 - File-name templates with session, channel, index, source, date, time and part number.
 
 ### Multiple recording locations
@@ -192,10 +197,11 @@ tab → list view.* Open a still below to look at it in full size.
 ### Remote control
 
 - **OSC** over UDP (default port 8000): REC / STOP / PAUSE / SPLIT / SELECT of every channel, the same for the selected channels,
-  select all / none / invert, and the view (2×2, 3×3, 4×4, 2+8, list). Status comes back as standard `/isorec/...` paths.
+  select all / none / invert, markers, and the view (2×2, 3×3, 4×4, 2+8, list). Status comes back as standard `/isorec/...` paths.
 - **MIDI** with **MIDI learn**: a list of all commands in Settings, assign any note or controller to each; button lights are sent back to the controller.
 - **Stream Deck** through a **Bitfocus Companion** module (included): actions, feedbacks, variables and ready-made button presets.
-- **Keyboard**: editable shortcuts for transport, selection, lists and views ([default keys](docs/User-Guide.md#keyboard)).
+- **Markers**: from the Marker button, the keyboard, OSC, MIDI notes 92 / 93 and the Companion module.
+- **Keyboard**: editable shortcuts for transport, markers, selection, lists and views ([default keys](docs/User-Guide.md#keyboard)).
 - Full reference: [docs/Remote-Control.md](docs/Remote-Control.md).
 
 ### Views and interface
@@ -210,7 +216,7 @@ tab → list view.* Open a still below to look at it in full size.
   locked while recording.
 - Channel lists saved to and loaded from files; default container, codec, encoder, resolution and frame rate for new channels.
 - **Editable keyboard shortcuts** (Settings → Keyboard shortcuts). Defaults: `R` record, `P` pause, `S` stop, `X`
-  split, `Ctrl+A` select all, `Ctrl+S` save the list, arrow keys change the active channel, `Ctrl+1`…`Ctrl+5` switch the
+  split, `M` marker, `Ctrl+A` select all, `Ctrl+S` save the list, arrow keys change the active channel, `Ctrl+1`…`Ctrl+5` switch the
   view (2×2, 3×3, 4×4, 2+8, list). Actions on the selected channels, listening and the windows can get keys of their own. Double-click a picture for the full-size preview.
 
 ## Companion software: ISO GrowingPlayer

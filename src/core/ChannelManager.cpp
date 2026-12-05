@@ -3,6 +3,7 @@
 #include "AppSettings.h"
 #include "DiskMonitor.h"
 #include "util/FileNameTemplate.h"
+#include "util/FrameRate.h"
 #include "Lang.h"
 
 #include <QDateTime>
@@ -299,7 +300,7 @@ int compareChannels(const Channel* a, const Channel* b, SortKey key) {
     case SortKey::Format: {
         const qint64 pa = qint64(a->config().width) * a->config().height, pb = qint64(b->config().width) * b->config().height;
         if (pa != pb) return pa < pb ? -1 : 1;
-        return a->config().fps - b->config().fps;
+        return int((FrameRate::value(a->config().fps) - FrameRate::value(b->config().fps)) * 1000);
     }
     case SortKey::State: return stateRank(a) - stateRank(b);
     }
@@ -537,7 +538,7 @@ ChannelConfig channelFromJson(const QJsonObject& j, int number) {
     c.audioVolume = qBound(0.0, in.value(QStringLiteral("audioVolume")).toDouble(d.audioVolume), 1.0);
     c.width = qBound(160, in.value(QStringLiteral("width")).toInt(d.width), 7680);
     c.height = qBound(120, in.value(QStringLiteral("height")).toInt(d.height), 4320);
-    c.fps = qBound(1, in.value(QStringLiteral("fps")).toInt(d.fps), 120);
+    c.fps = FrameRate::clamp(in.value(QStringLiteral("fps")).toInt(d.fps));
     const QJsonObject out = j.value(QStringLiteral("output")).toObject();
     c.out.dir = out.value(QStringLiteral("dir")).toString();
     c.out.nameTemplate = out.value(QStringLiteral("nameTemplate")).toString();
@@ -733,6 +734,24 @@ bool ChannelManager::saveList(const QString& path, QString* error) {
     emit sessionChanged();
     emit notice(T("List saved — %1").arg(QFileInfo(path).fileName()));
     return true;
+}
+
+int ChannelManager::addMarker(const QList<Channel*>& list, const QString& name) {
+    bool any = false;
+    for (const Channel* c : m_channels) any = any || (c->isRecording() && c->markerCount() > 0);
+    if (!any) m_markerNumber = 0;
+    const QString text = name.trimmed().isEmpty() ? QStringLiteral("Marker %1").arg(m_markerNumber + 1) : name.trimmed().left(80);
+    const quint64 clock = Channel::clockNow();
+    int n = 0;
+    for (Channel* c : list)
+        if (c->addMarker(text, clock)) ++n;
+    if (n > 0) {
+        ++m_markerNumber;
+        emit notice(T("%1 added (%2 channels)").arg(text).arg(n));
+    } else {
+        emit notice(T("No channel is recording — no marker added"));
+    }
+    return n;
 }
 
 bool ChannelManager::loadList(const QString& path, QString* error) {

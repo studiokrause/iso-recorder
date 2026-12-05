@@ -44,7 +44,7 @@ public:
 
     // --- MIDI learn: kazde z 92 polecen ma przypisanie (nuta albo CC, kanal MIDI); domyslnie nuta o numerze polecenia
     struct MidiBinding { int type = 0; int number = 0; int channel = 0; };      // type: 0 brak, 1 nuta, 2 CC; channel 0 = dowolny
-    static constexpr int kMidiCommands = 92;
+    static constexpr int kMidiCommands = 94;
     static QString midiCommandName(int index);                                  // nazwa dla czlowieka (tlumaczona)
     static QList<MidiBinding> defaultBindings();
     static QList<MidiBinding> parseBindings(const QString& text);               // puste / uszkodzone = domyslne

@@ -51,6 +51,9 @@ public:
     void setFakeFreeBytes(qint64 bytes) { m_fakeFree = bytes; }
     // Split z przejsciem do nowego folderu: nazwa folderu z szablonu w ustawieniach, wspolna dla calej grupy.
     void splitToNewFolder(const QList<Channel*>& list);
+    // Marker w tej samej chwili we wszystkich podanych kanalach, ktore nagrywaja. Pusta nazwa = "Marker N".
+    // Zwraca liczbe kanalow, ktore go dostaly.
+    int addMarker(const QList<Channel*>& list, const QString& name = {});
     // Odsluch: najwyzej jeden kanal naraz gra na karcie wybranej w ustawieniach.
     Channel* monitored() const { return m_monitored; }
     void setMonitored(Channel* ch);         // nullptr = wylacz; ten sam kanal ponownie = wylacz
@@ -122,4 +125,5 @@ private:
     bool m_sleepBlocked = false;
     qint64 m_fakeFree = -1;
     void schedulerTick();
+    int m_markerNumber = 0;        // numer markera bez nazwy; od nowa, gdy zaden kanal nie ma jeszcze markerow
 };

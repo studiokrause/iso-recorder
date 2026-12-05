@@ -72,6 +72,7 @@
 //   --split-folder-every S  w --rec-test: co S sekund split wszystkich kanalow do nowego folderu
 //   --live ndi|srt [port] wyjscie na zywo dla kanalow --demo: NDI o nazwie "ISO <kanal>" albo SRT na portach port+1, port+2...
 //   --auto-split S        auto-split co S sekund dla kanalow --demo
+//   --marker-every S      w --rec-test: co S sekund marker we wszystkich nagrywajacych kanalach
 //   --split-every S       w --rec-test: reczny split wszystkich kanalow co S sekund
 //   --live-at S           z --live: wyjscie wlaczane dopiero S sekund po starcie nagrania (zamiast od razu)
 //   --live-cycle S        z --live: w trakcie nagrania wyjscie jest co S sekund na przemian wlaczane i wylaczane
@@ -485,6 +486,11 @@ int main(int argc, char* argv[]) {
                     fflush(stdout);
                 });
             });
+        if (const int every = argAfter("--marker-every").toInt(); every > 0) {
+            auto* t = new QTimer(&manager);
+            QObject::connect(t, &QTimer::timeout, &manager, [&manager] { manager.addMarker(manager.channels()); });
+            QTimer::singleShot(1000, t, [t, every] { t->start(every * 1000); });
+        }
         if (const int every = argAfter("--split-every").toInt(); every > 0) {
             auto* t = new QTimer(&manager);
             QObject::connect(t, &QTimer::timeout, &manager, [&manager] {

@@ -54,6 +54,7 @@ void CALLBACK midiInProc(HMIDIIN, UINT msg, DWORD_PTR instance, DWORD_PTR p1, DW
 //   80 REC zaznaczonych, 81 STOP, 82 PAUSE, 83 SPLIT
 //   84 zaznacz wszystkie, 85 odwroc zaznaczenie, 86 zaznacz zadne
 //   87 widok 2x2, 88 3x3, 89 4x4, 90 lista, 91 widok 2+8
+//   92 marker (nagrywajace kanaly), 93 marker zaznaczonych
 QString RemoteControl::midiCommand(int n) {
     static const char* const act[] = {"rec", "stop", "pause", "split", "select"};
     if (n >= 0 && n < 80) return QStringLiteral("%1/ch/%2/%3").arg(kRoot).arg(n % 16 + 1).arg(QLatin1String(act[n / 16]));
@@ -65,6 +66,8 @@ QString RemoteControl::midiCommand(int n) {
     static const char* const views[] = {"2x2", "3x3", "4x4", "list"};
     if (n >= 87 && n < 91) return QStringLiteral("%1/view/%2").arg(kRoot, QLatin1String(views[n - 87]));
     if (n == 91) return kRoot + QStringLiteral("/view/2+8");
+    if (n == 92) return kRoot + QStringLiteral("/marker");
+    if (n == 93) return kRoot + QStringLiteral("/selected/marker");
     return {};
 }
 
@@ -205,6 +208,18 @@ bool RemoteControl::runCommand(const QString& path, const QVariantList& args) {
         return true;
     };
     Transport t = Transport::Rec;
+    // marker: argument tekstowy to nazwa; liczba 0 to zwolnienie przycisku
+    const bool isText = arg0 && args.first().typeId() == QMetaType::QString;
+    const QString markerName = isText ? args.first().toString() : QString();
+    const bool markerPress = isText || press;
+    if (group == QLatin1String("marker") && p.size() == 2) {
+        if (markerPress) m_mgr->addMarker(m_mgr->channels(), markerName);
+        return true;
+    }
+    if (group == QLatin1String("selected") && p.size() == 3 && p.at(2).compare(QStringLiteral("marker"), Qt::CaseInsensitive) == 0) {
+        if (markerPress) m_mgr->addMarker(m_mgr->selected(), markerName);
+        return true;
+    }
     if (group == QLatin1String("ch") && (p.size() == 4 || p.size() == 5)) {
         bool ok = false;
         const int n = p.at(2).toInt(&ok);
@@ -222,6 +237,10 @@ bool RemoteControl::runCommand(const QString& path, const QVariantList& args) {
             return true;
         }
         if (p.size() == 5) return false;
+        if (cmd == QLatin1String("marker")) {
+            if (markerPress) m_mgr->addMarker({ch}, markerName);
+            return true;
+        }
         if (!transport(cmd, t)) return false;
         if (press) m_mgr->transport(ch, t);
         return true;
@@ -329,6 +348,8 @@ QString RemoteControl::midiCommandName(int n) {
     if (n >= 87 && n < 90) return T("View") + QStringLiteral(" ") + QLatin1String(views[n - 87]);
     if (n == 90) return T("View") + QStringLiteral(" ") + T("List");
     if (n == 91) return T("View") + QStringLiteral(" 2+8");
+    if (n == 92) return T("Add a marker to the recording channels");
+    if (n == 93) return T("Selected channels") + QStringLiteral(" — ") + T("marker");
     return {};
 }
 
@@ -443,6 +464,8 @@ void RemoteControl::sendMidiFeedback(const QMap<QString, QVariant>& v, bool all)
     want[89] = view == QLatin1String("4x4");
     want[90] = view == QLatin1String("list");
     want[91] = view == QLatin1String("2+8");
+    want[92] = v.value(kRoot + QStringLiteral("/rec/count")).toInt() > 0 ? 1 : 0;
+    want[93] = anyRec ? 1 : 0;
     for (auto it = want.cbegin(); it != want.cend(); ++it)
         if (all || m_midiLast.value(it.key(), -1) != it.value()) {
             sendBinding(it.key(), it.value() != 0);
@@ -523,10 +546,11 @@ int RemoteControl::selfTest(QString* report) {
     check(QStringLiteral("MIDI: nuta 0 = REC kanalu 1, 16 = STOP kanalu 1, 79 = SELECT kanalu 16"),
           midiCommand(0) == QLatin1String("/isorec/ch/1/rec") && midiCommand(16) == QLatin1String("/isorec/ch/1/stop") &&
               midiCommand(79) == QLatin1String("/isorec/ch/16/select") && midiCommand(47) == QLatin1String("/isorec/ch/16/pause"));
-    check(QStringLiteral("MIDI: nuty 80-91 = zaznaczone, zaznaczanie, widok"),
+    check(QStringLiteral("MIDI: nuty 80-93 = zaznaczone, zaznaczanie, widok, markery"),
           midiCommand(80) == QLatin1String("/isorec/selected/rec") && midiCommand(83) == QLatin1String("/isorec/selected/split") &&
               midiCommand(84) == QLatin1String("/isorec/select/all") && midiCommand(85) == QLatin1String("/isorec/select/invert") &&
-              midiCommand(87) == QLatin1String("/isorec/view/2x2") && midiCommand(90) == QLatin1String("/isorec/view/list") && midiCommand(91) == QLatin1String("/isorec/view/2+8") && midiCommand(92).isEmpty());
+              midiCommand(87) == QLatin1String("/isorec/view/2x2") && midiCommand(90) == QLatin1String("/isorec/view/list") && midiCommand(91) == QLatin1String("/isorec/view/2+8") && midiCommand(92) == QLatin1String("/isorec/marker") &&
+              midiCommand(93) == QLatin1String("/isorec/selected/marker") && midiCommand(94).isEmpty());
     // polecenia na zywych kanalach
     const int n = m_mgr->count();
     if (n >= 2) {

@@ -400,6 +400,8 @@ Każda wersja: działający program, commit, tag, push. Kryterium = to, co da si
 | **3.5** | Zdalne sterowanie: OSC, MIDI (z uczeniem), moduł Companion; edytowalne skróty klawiszowe | **wydana** |
 | **3.6** | Widok 2+8, poprawka wejścia SRT z wyjściem na żywo, domyślne skróty widoków | **wydana** |
 | **3.7** | Poprawki: wybór wejścia DeckLink na kartach wielowejściowych, biblioteki Visual C++ w paczce | **wydana** |
+| **3.8** | Klatkaże ułamkowe, 3840×2160, skalowanie na GPU | `testsormats_test.ps1` |
+| **3.9** | Timecode i markery (EDL, XML) | `tests\markers_test.ps1` |
 
 **Decyzje właściciela z 2026‑11‑11 (zmieniają wcześniejsze rozdziały):** (1) słowo „passthrough” właściciel rozumie jako przekazanie sygnału dalej — to robi wyjście na żywo (5.9). Zapis strumienia **bez ponownego kodowania** najpierw wypadł z planu, a tego samego dnia wrócił jako **opcja enkodera** („No re-encoding (stream copy)”, etap 2.9), pod warunkiem jasnego opisu, co użytkownik dostaje, a co traci — opis jest w oknie Settings; (2) wyjście na wirtualną kamerę nie będzie robione (wystarcza NDI + NDI Webcam); (3) hasło RTSP zostaje w adresie; (4) wejście SRT już jest (1.6), potrzebne są jeszcze wejście NDI i scheduler — stąd kolejność 2.2 i 2.3.
 

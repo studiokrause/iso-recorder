@@ -1,6 +1,6 @@
 # ISO Recorder — stan projektu i instrukcje dla kolejnego modelu
 
-Ten plik jest punktem wejścia. Przeczytaj go w całości, zanim cokolwiek zmienisz. Stan na 2026‑11‑12, wersja **3.7**. Wydania od 2.0 są publikowane jako Release na GitHubie.
+Ten plik jest punktem wejścia. Przeczytaj go w całości, zanim cokolwiek zmienisz. Stan na 2026‑11‑12, wersja **3.9**. Wydania od 2.0 są publikowane jako Release na GitHubie.
 
 ## 1. Co to jest
 
@@ -24,7 +24,7 @@ z tłumaczeniami PL, DE, ES, IT, FR.
 | `mockup/`, `interfejs.png` | wzorzec wyglądu |
 | `docs/zrzut_<wersja>.png` | zrzut okna na każdą wersję |
 
-## 3. Co działa (3.7)
+## 3. Co działa (3.9)
 
 - **Wejścia**: generator testowy, ekran i pojedyncze okno (`d3d11screencapturesrc`), kamera z wyborem rozmiaru obrazu
   (`mfvideosrc`), SRT, RTSP i NDI (`fallbacksrc`; NDI: lista źródeł z sieci w polu Device); dźwięk: sygnał testowy, cisza, dźwięk systemowy (loopback) i wejścia
@@ -290,3 +290,10 @@ src/app/Inspector       zakładki Input / Output;  PreviewDialog  duży podgląd
 tests/                  skrypty testowe; tests/tools/rtsp_test_server.cpp
 scripts/                build.ps1, run.ps1, package.ps1
 ```
+
+## Pułapki 3.8 / 3.9
+
+- Klatkaż kanału to kod `int` (29970 = 30000/1001, `util/FrameRate.h`); nigdzie nie wstawiaj go do caps jako `/1`.
+- Skalowanie idzie przez `media/Scaler` (GPU z zapasem na CPU). Dla NV12 zysk jest żaden, dla I420 / BGRx duży.
+- `mp4mux` nie zapisuje ścieżki timecode (`qtmux` zapisuje). Markery i timecode są zawsze w `.json`.
+- Test z nadajnikiem `ffmpeg` i `--size`: restart kanału wymaga ponownego uruchomienia nadajnika (jedno połączenie).

@@ -1,4 +1,5 @@
 #include "Inspector.h"
+#include "util/FrameRate.h"
 
 #include <QButtonGroup>
 #include <QAbstractItemView>
@@ -204,12 +205,12 @@ QWidget* Inspector::buildInputPage() {
     row(g, T("Pattern"), m_pattern);
     m_format = new QComboBox;
     const struct { int w, h; const char* ratio; } formats[] = {
-        {1280, 720, "16:9"}, {1920, 1080, "16:9"}, {1024, 768, "4:3"}, {720, 1280, "9:16"}, {1920, 800, "2.40:1"}, {1080, 1080, "1:1"}};
+        {1280, 720, "16:9"}, {1920, 1080, "16:9"}, {3840, 2160, "16:9"}, {1024, 768, "4:3"}, {720, 1280, "9:16"}, {1920, 800, "2.40:1"}, {1080, 1080, "1:1"}};
     for (const auto& f : formats)
         m_format->addItem(QStringLiteral("%1 × %2  ·  %3").arg(f.w).arg(f.h).arg(QLatin1String(f.ratio)), QSize(f.w, f.h));
     row(g, T("Video format"), m_format);
     m_fps = new QComboBox;
-    for (int f : {24, 25, 30, 50, 60}) m_fps->addItem(T("%1 fps").arg(f), f);
+    for (int f : FrameRate::kChoices) m_fps->addItem(T("%1 fps").arg(FrameRate::label(f)), f);
     row(g, T("Frame rate"), m_fps);
     m_reconnect = new QPushButton(T("Reconnect source"));
     m_reconnect->setObjectName(QStringLiteral("ibtn"));
@@ -348,7 +349,7 @@ QWidget* Inspector::buildOutputPage() {
                              QStringLiteral(": ") + T("Bitrate"));
     row(g, T("Encoder"), m_outEncoder);
     m_outVideoRate = new QComboBox;
-    for (int mb : {2, 4, 6, 8, 12, 20, 35, 50}) m_outVideoRate->addItem(QStringLiteral("%1 Mb/s").arg(mb), mb * 1000);
+    for (int mb : {2, 4, 6, 8, 12, 20, 35, 50, 80, 100}) m_outVideoRate->addItem(QStringLiteral("%1 Mb/s").arg(mb), mb * 1000);
     row(g, T("Bitrate"), m_outVideoRate);
 
     fv->addWidget(section(QStringLiteral("Audio")));
@@ -380,7 +381,7 @@ QWidget* Inspector::buildOutputPage() {
     m_liveSrt->setToolTip(T(":9001 — receivers connect to this computer on port 9001;  host:9001 — this computer connects to the receiver"));
     row(g, T("SRT address"), m_liveSrt);
     m_liveRate = new QComboBox;
-    for (int mb : {2, 4, 6, 8, 12, 20}) m_liveRate->addItem(QStringLiteral("%1 Mb/s").arg(mb), mb * 1000);
+    for (int mb : {2, 4, 6, 8, 12, 20, 35, 50}) m_liveRate->addItem(QStringLiteral("%1 Mb/s").arg(mb), mb * 1000);
     row(g, T("Stream bitrate"), m_liveRate);
     m_liveWhen = new QComboBox;
     m_liveWhen->addItem(T("All the time"), QStringLiteral("always"));
@@ -1025,7 +1026,7 @@ void Inspector::refresh() {
     m_gain->setEnabled(!off);
     m_format->setEnabled(editable && !off);
     m_fps->setEnabled(editable && !off);
-    if (m_fps->findData(ch->config().fps) < 0) m_fps->addItem(T("%1 fps").arg(ch->config().fps), ch->config().fps);     // wartosc z pliku
+    if (m_fps->findData(ch->config().fps) < 0) m_fps->addItem(T("%1 fps").arg(FrameRate::label(ch->config().fps)), ch->config().fps);     // wartosc z pliku
     m_fps->setCurrentIndex(m_fps->findData(ch->config().fps));
     m_reconnect->setEnabled(editable && !off);
     m_pattern->setEnabled(editable && in.type == QLatin1String("test"));
