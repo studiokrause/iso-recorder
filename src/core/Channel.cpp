@@ -215,9 +215,9 @@ void Channel::setInput(const InputConfig& in) {
 
 void Channel::setOutput(const OutputConfig& out) {
     if (!canEdit() || out == m_cfg.out) return;
-    const bool wasCopy = copyMode();
+    const bool wasCopy = copyMode(), wasFull = fullChroma();
     m_cfg.out = out;
-    if (wasCopy != copyMode()) restart();        // inny tor zrodla
+    if (wasCopy != copyMode() || wasFull != fullChroma()) restart();        // inny tor zrodla
     emit changed();
     emit configChanged();
 }
@@ -565,7 +565,7 @@ QString Channel::sourceDescription() const {
     };
     const QString size = QStringLiteral("width=%1,height=%2,pixel-aspect-ratio=1/1").arg(m_cfg.width).arg(m_cfg.height);
     const QString fps = FrameRate::caps(m_cfg.fps);          // ulamek, np. "30000/1001"
-    const QString scale = Scaler::toSystem(size);
+    const QString scale = Scaler::toSystem(size, fullChroma());
     const QString gain = QStringLiteral(" ! volume name=avol volume=%1").arg(QString::number(std::pow(10.0, m_cfg.in.gainDb / 20.0), 'f', 4));
     if (m_cfg.in.customSource()) {
         // NDI i WebRTC: ten sam tor co SRT/RTSP, ale zrodlem fallbacksrc jest gotowy odbiornik (makeNdiSource / makeWhepSource), ustawiany
@@ -620,7 +620,7 @@ QString Channel::sourceDescription() const {
     QString video;
     if (m_cfg.in.type == QLatin1String("screen")) {
         video = QStringLiteral("d3d11screencapturesrc name=vin monitor-index=%1 show-cursor=true ! capsfilter caps=\"video/x-raw(memory:D3D11Memory),framerate=%2\" ! %3")
-                    .arg(m_cfg.in.screenIndex).arg(fps, Scaler::fromD3D11(size));
+                    .arg(m_cfg.in.screenIndex).arg(fps, Scaler::fromD3D11(size, fullChroma()));
     } else if (m_cfg.in.type == QLatin1String("window")) {
         // pojedyncze okno: Windows Graphics Capture; uchwyt jest szukany po tytule przy kazdym starcie kanalu
         const quint64 hwnd = Devices::findWindow(m_cfg.in.windowTitle);
@@ -628,7 +628,7 @@ QString Channel::sourceDescription() const {
         video = QStringLiteral("d3d11screencapturesrc name=vin capture-api=wgc window-handle=%1 show-cursor=true "
                                "! capsfilter caps=\"video/x-raw(memory:D3D11Memory),framerate=%2\" "
                                "! %3 ! videorate ! video/x-raw,framerate=%2")
-                    .arg(hwnd).arg(fps, Scaler::fromD3D11(size));
+                    .arg(hwnd).arg(fps, Scaler::fromD3D11(size, fullChroma()));
     } else if (m_cfg.in.type == QLatin1String("camera")) {
         // wybrany rozmiar obrazu kamery: surowy albo MJPEG w tym rozmiarze (decodebin rozpakuje)
         QString mode;

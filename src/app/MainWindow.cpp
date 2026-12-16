@@ -90,8 +90,6 @@ MainWindow::MainWindow(ChannelManager* mgr, QWidget* parent) : QWidget(parent), 
     setWindowTitle(QStringLiteral("ISO Recorder — ") + T("New session"));
     setMinimumSize(1280, 720);
     resize(1600, 900);
-    const BOOL dark = TRUE;
-    DwmSetWindowAttribute(HWND(winId()), 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
 
     auto* v = new QVBoxLayout(this);
     v->setContentsMargins(0, 0, 0, 0);
@@ -159,6 +157,11 @@ MainWindow::MainWindow(ChannelManager* mgr, QWidget* parent) : QWidget(parent), 
     refreshActive();
     refreshSession();
     tickSecond();
+
+    // Na koncu: winId() tworzy okno systemowe, a gdy 1600 x 900 nie miesci sie na ekranie (np. 1080p przy skali 125%),
+    // Windows od razu zmienia jego rozmiar i resizeEvent potrzebuje gotowej prawej kolumny (awaria przy starcie do 4.2).
+    const BOOL dark = TRUE;
+    DwmSetWindowAttribute(HWND(winId()), 20 /*DWMWA_USE_IMMERSIVE_DARK_MODE*/, &dark, sizeof(dark));
 }
 
 namespace {
@@ -324,12 +327,17 @@ QWidget* MainWindow::buildHeader() {
     QAction* about = menu->addAction(T("About"), this, [this] {
         // tu widac takze wersje pominieta w menu
         const QString update = UpdateChecker::instance() ? UpdateChecker::instance()->available() : QString();
-        QMessageBox::about(this, QStringLiteral("ISO Recorder"),
-                           QStringLiteral("ISO Recorder %1\n%2\n\n%3: Studio Krause + Claude Fable 5.2\n\nQt %4 · GStreamer · FFmpeg · dav1d\n%5\n\n%6")
+        const QString text =
+                           QStringLiteral("ISO Recorder %1\n%2\n\n%3: Studio Krause + Claude Fable / Opus / Sonnet\n%7\n\nQt %4 · GStreamer · FFmpeg · dav1d\n%5\n\n%6")
                                .arg(QLatin1String(APP_VERSION) + (update.isEmpty() ? QString() : QStringLiteral("  ·  ") + T("Version %1 is available").arg(update)),
                                     T("Multi-channel video recorder."), T("Author"), QLatin1String(qVersion()),
                                     T("Qt, GStreamer and FFmpeg are used under the LGPL. Licences and sources: THIRD-PARTY-NOTICES.md in the program folder."),
-                                    T("NDI® is a registered trademark of Vizrt NDI AB.")));
+                                    T("NDI® is a registered trademark of Vizrt NDI AB."), QStringLiteral("@link@"));
+        // HTML tylko ze wzgledu na odnosnik: QMessageBox sam otwiera go w domyslnej przegladarce
+        const QString url = QStringLiteral("https://github.com/studiokrause/iso-recorder");
+        QMessageBox::about(this, QStringLiteral("ISO Recorder"),
+                           text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"))
+                               .replace(QStringLiteral("@link@"), QStringLiteral("<a href=\"%1\" style=\"color:#6cb6ff\">%1</a>").arg(url)));
     });
     about->setObjectName(QStringLiteral("about"));
     menuBtn->setMenu(menu);

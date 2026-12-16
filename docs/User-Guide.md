@@ -1,6 +1,6 @@
 # ISO Recorder — User guide
 
-Version 4.2.
+Version 4.3.
 
 ## Contents
 
@@ -99,7 +99,9 @@ sidecar of the recording counts the losses. *Tested with a simulated card only.*
 
 ## Recording and encoding
 
-- **Codecs**: H.264, H.265 (HEVC), AV1, ProRes 422; audio AAC.
+- **Codecs**: H.264, H.265 (HEVC), AV1, ProRes 422, ProRes 4444; audio AAC.
+- **ProRes 4444** is 10-bit 4:4:4 without an alpha channel, encoded on the CPU. Expect up to about 160 GB per hour for one
+  1080p25 channel, and make a test recording first: a 6-thread Core i5-8400T manages one such channel, not 1080p50.
 - **Encoders**: NVIDIA NVENC, Intel Quick Sync, AMD AMF, Media Foundation, software fallback. **Auto** picks a hardware
   encoder that passes a real test encode; you can force one per channel.
 - **Stream copy** (SRT and RTSP): the stream is written as it arrives, with the sender's codec, bitrate and time stamps

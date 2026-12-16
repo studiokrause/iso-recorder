@@ -113,7 +113,7 @@ tab → list view.* Open a still below to look at it in full size.
 |---|---|
 | **Channels** | 1–16, each with its own pipeline |
 | **Ingest** | SRT (caller / listener), RTSP, NDI and NDI\|HX, WebRTC (WHEP), Blackmagic DeckLink (SDI / HDMI), UVC cameras and capture cards, screen and window capture, test generator |
-| **Recording codecs** | H.264, H.265 (HEVC), AV1, ProRes 422; stream copy (no re-encoding) for SRT and RTSP |
+| **Recording codecs** | H.264, H.265 (HEVC), AV1, ProRes 422 and 4444; stream copy (no re-encoding) for SRT and RTSP |
 | **Containers** | MKV, MPEG‑TS, MP4, MOV; growing MP4 / MOV (readable while recording) |
 | **Encoders** | NVIDIA NVENC, Intel Quick Sync, AMD AMF, Media Foundation; software fallback |
 | **Audio** | embedded audio of the source, WASAPI inputs and loopback; AAC; peak meters; monitoring on a chosen sound card |
@@ -138,7 +138,7 @@ tab → list view.* Open a still below to look at it in full size.
 
 ### Recording
 
-- **Codecs**: H.264, H.265 (HEVC), AV1 and ProRes 422, with AAC audio. The hardware encoder is selected automatically
+- **Codecs**: H.264, H.265 (HEVC), AV1, ProRes 422 and ProRes 4444 (no alpha), with AAC audio. The hardware encoder is selected automatically
   and verified with a real test encode; the choice can be forced per channel.
 - **Stream copy** for SRT and RTSP: the elementary streams are remuxed as received — the sender's codec, bitrate and
   time stamps, no encoder load.
@@ -309,8 +309,9 @@ real program against real senders rather than mocks:
 | Live output | SRT and NDI outputs received and checked while recording |
 
 NDI ingest was additionally verified with live NDI and NDI|HX sources on a local network, and SRT ingest with an
-external SRT sender. DeckLink input and
-the NVENC / AMF encoders for H.265 and AV1 have not been run on hardware yet.
+external SRT sender. NVENC recording in H.264, H.265 and AV1
+was verified on a GeForce RTX 5060 Laptop GPU: up to 12 channels of 1080p25 at once in H.264, 8 in H.265 and AV1. DeckLink
+input and the AMF encoders have not been run on hardware yet.
 
 ## License
 
@@ -353,4 +354,6 @@ scripts\installer.ps1  # builds the installer from that package (needs Inno Setu
 
 ## Authors
 
-Studio Krause + Claude Fable 5.2
+Studio Krause + Claude Fable / Opus / Sonnet
+
+Project page: <https://github.com/studiokrause/iso-recorder>

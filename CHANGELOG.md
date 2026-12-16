@@ -2,6 +2,16 @@
 
 Version numbers: 0.1, 0.2, … (version plan: `instrukcja_koncowa.md`, chapter 6).
 
+## 4.3
+
+- **Fixed: the program closed right after the start on screens too small for its 1600 × 900 window**, for example a
+  1920 × 1080 laptop with Windows scaling set to 125 %. All earlier versions are affected.
+- **ProRes 4444** (10-bit 4:4:4, without an alpha channel), in MOV and MKV. Screen, network, camera and SDI sources keep
+  the colour resolution they deliver on the way to the encoder. It is encoded on the CPU and needs a lot of processor power and
+  disk space: up to about 160 GB per hour for one 1080p25 channel. The program says so when you choose it.
+- The remaining recording time now takes the real data rate of ProRes into account. Before, it was much too long.
+- **About** shows the updated list of authors and a link to the project page on GitHub.
+
 ## 4.2
 
 - **New-version notice that stays out of the way**: a blue dot on the ☰ menu button. The menu then starts with

@@ -54,6 +54,8 @@ void fillContainerCombo(QComboBox* combo) {
 void fillCodecCombo(QComboBox* combo) {
     combo->clear();
     for (const QString& c : EncoderFactory::codecs()) combo->addItem(EncoderFactory::codecLabel(c), c);
+    if (const int i = combo->findData(QStringLiteral("prores4444")); i >= 0)
+        combo->setItemData(i, T("ProRes 4444 needs a lot of processor power and disk space: up to about 160 GB per hour for one 1080p25 channel. Make a test recording first."), Qt::ToolTipRole);
 }
 
 void fillEncoderCombo(QComboBox* combo, const QString& codec) {

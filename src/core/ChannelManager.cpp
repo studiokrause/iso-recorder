@@ -1,4 +1,5 @@
 #include "ChannelManager.h"
+#include "media/EncoderFactory.h"
 
 #include "AppSettings.h"
 #include "DiskMonitor.h"
@@ -571,7 +572,7 @@ ChannelConfig channelFromJson(const QJsonObject& j, int number) {
     const QJsonObject v = out.value(QStringLiteral("video")).toObject();
     c.out.encoder = v.value(QStringLiteral("encoder")).toString(d.out.encoder);
     const QString codec = v.value(QStringLiteral("codec")).toString();
-    c.out.codec = codec == QLatin1String("h265") || codec == QLatin1String("av1") || codec == QLatin1String("prores") ? codec : QStringLiteral("h264");
+    c.out.codec = EncoderFactory::knownCodec(codec);
     c.out.videoKbps = qBound(500, v.value(QStringLiteral("bitrateKbps")).toInt(d.out.videoKbps), 200000);
     c.out.audioKbps = qBound(64, out.value(QStringLiteral("audio")).toObject().value(QStringLiteral("bitrateKbps")).toInt(d.out.audioKbps), 512);
     const QJsonObject sp = out.value(QStringLiteral("autoSplit")).toObject();

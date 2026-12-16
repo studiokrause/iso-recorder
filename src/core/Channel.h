@@ -30,7 +30,7 @@ struct OutputConfig {
     QString dir2Mode = QStringLiteral("off");
     QString dir2;
     int spareMinMb = 5120;
-    QString codec = QStringLiteral("h264");      // "h264", "h265", "av1", "prores" (EncoderFactory)
+    QString codec = QStringLiteral("h264");      // "h264", "h265", "av1", "prores", "prores4444" (EncoderFactory)
     QString encoder = QStringLiteral("auto");
     int videoKbps = 8000;
     int audioKbps = 192;
@@ -161,6 +161,8 @@ public:
     bool copyMode() const {
         return m_cfg.out.encoder == QLatin1String("copy") && (m_cfg.in.type == QLatin1String("srt") || m_cfg.in.type == QLatin1String("rtsp"));
     }
+    // ProRes 4444: obraz zrodla ma zachowac pelny kolor (4:4:4), a nie przejsc przez NV12 na skalowaniu
+    bool fullChroma() const { return m_cfg.out.codec == QLatin1String("prores4444") && !copyMode(); }
     bool inputOff() const { return m_cfg.in.type == QLatin1String("none"); }     // typ wejscia "None": kanal bez sygnalu
 
     const QImage& frame() const { return m_frame; }

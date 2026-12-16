@@ -4,7 +4,7 @@
 
 // Wybor enkodera obrazu. O przydatnosci decyduje proba rzeczywistego mini-pipeline'u dla danej
 // rozdzielczosci i klatkazu - sama obecnosc wtyczki nie wystarcza (instrukcja_koncowa.md, 3.3).
-// Kodeki: "h264", "h265", "av1", "prores" (ProRes 422, staly profil - bitrate wynika z rozmiaru obrazu).
+// Kodeki: "h264", "h265", "av1", "prores" (ProRes 422) i "prores4444" (bez alfy) - staly profil, bitrate wynika z rozmiaru obrazu.
 namespace EncoderFactory {
 struct Choice {
     QString name;        // np. "qsvh264enc"; puste = nic nie dziala
@@ -13,8 +13,11 @@ struct Choice {
     QString parser = QStringLiteral("h264parse");    // element za enkoderem (dla ProRes: identity)
 };
 QStringList codecs();                                // kodeki, dla ktorych jest w tej instalacji choc jeden enkoder
-QString codecLabel(const QString& codec);            // "H.264", "H.265 (HEVC)", "AV1", "ProRes 422"
+QString codecLabel(const QString& codec);            // "H.264", "H.265 (HEVC)", "AV1", "ProRes 422", "ProRes 4444"
+QString knownCodec(const QString& codec);            // ten sam albo "h264", gdy nazwa z pliku lub ustawien jest nieznana
 bool fixedBitrate(const QString& codec);             // kodek sam ustala bitrate (ProRes)
+// Spodziewany bitrate obrazu do obliczania miejsca na dysku: ustawiony, a dla ProRes szacunek z rozmiaru i klatkazu.
+int expectedKbps(const QString& codec, int width, int height, int fps, int configuredKbps);
 QStringList installed(const QString& codec = QStringLiteral("h264"));   // enkodery kodeka, w kolejnosci preferencji
 QString displayName(const QString& name);
 // preferred: "auto" albo nazwa enkodera. Gdy wybrany nie dziala, bierze nastepny dzialajacy z listy.

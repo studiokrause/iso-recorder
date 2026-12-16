@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "Channel.h"
+#include "media/EncoderFactory.h"
 
 namespace {
 QHash<QString, DiskTestResult>& tests() {
@@ -44,7 +45,10 @@ QList<VolumeInfo> DiskMonitor::volumes(const QList<Channel*>& channels) {
             const QString r = rootFor(dir);
             if (!roots.contains(r)) roots << r;
         }
-        const double mbps = (c->config().out.videoKbps + c->config().out.audioKbps) / 1000.0;
+        const ChannelConfig& cfg = c->config();
+        const int video = c->copyMode() ? cfg.out.videoKbps
+                                        : EncoderFactory::expectedKbps(cfg.out.codec, cfg.width, cfg.height, cfg.fps, cfg.out.videoKbps);
+        const double mbps = (video + cfg.out.audioKbps) / 1000.0;
         for (const QString& r : roots) {
             VolumeInfo& v = find(r);
             ++v.channels;

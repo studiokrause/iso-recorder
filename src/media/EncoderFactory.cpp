@@ -16,7 +16,8 @@ struct Candidate {
 };
 // Kolejnosc w obrebie kodeka = preferencja trybu "auto". GOP = 1 s (precyzja splitu).
 // Enkodery programowe tylko na licencjach LGPL / BSD: bez x264 i x265 (GPL). rav1enc jest kilka razy wolniejszy od czasu
-// rzeczywistego, avenc_prores_ks takze - dlatego AV1 na procesorze to SVT-AV1, a ProRes to szybki avenc_prores (profil 422).
+// rzeczywistego, avenc_prores_ks takze - dlatego AV1 na procesorze to SVT-AV1, a ProRes to szybki avenc_prores.
+// Profil avenc_prores wynika z formatu wejscia: I422_10LE -> 422, Y444_10LE -> 4444; Proxy / LT / HQ / XQ umie tylko _ks.
 const Candidate candidates[] = {
     {"h264", "nvh264enc", "NVIDIA NVENC", true, true, "NV12", "nvh264enc bitrate=%1 gop-size=%2 rc-mode=cbr"},
     {"h264", "qsvh264enc", "Intel Quick Sync", true, false, "NV12", "qsvh264enc bitrate=%1 gop-size=%2 rate-control=cbr"},
@@ -31,13 +32,16 @@ const Candidate candidates[] = {
     {"av1", "qsvav1enc", "Intel Quick Sync", true, false, "NV12", "qsvav1enc bitrate=%1 gop-size=%2 rate-control=cbr"},
     {"av1", "amfav1enc", "AMD AMF", true, false, "NV12", "amfav1enc bitrate=%1 gop-size=%2 rate-control=cbr"},
     {"av1", "svtav1enc", "SVT-AV1 (CPU)", false, false, "I420", "svtav1enc target-bitrate=%1 intra-period-length=%2 preset=12"},
-    {"prores", "avenc_prores", "ProRes 422 (CPU)", false, false, "I422_10LE", "avenc_prores threads=auto"},
+    {"prores", "avenc_prores", "ProRes (CPU)", false, false, "I422_10LE", "avenc_prores threads=auto"},
+    {"prores4444", "avenc_prores", "ProRes (CPU)", false, false, "Y444_10LE", "avenc_prores threads=auto"},
 };
+
+bool isProres(const QString& codec) { return codec == QLatin1String("prores") || codec == QLatin1String("prores4444"); }
 
 const char* parserFor(const char* codec) {
     if (qstrcmp(codec, "h265") == 0) return "h265parse";
     if (qstrcmp(codec, "av1") == 0) return "av1parse";
-    if (qstrcmp(codec, "prores") == 0) return "identity";
+    if (isProres(QLatin1String(codec))) return "identity";
     return "h264parse";
 }
 
@@ -83,7 +87,7 @@ bool trial(const Candidate& c, int w, int h, int fps, int kbps) {
 bool works(const Candidate& c, int w, int h, int fps, int kbps) {
     static QHash<QString, bool> cache;
     if (!present(c.name)) return false;
-    const QString key = QStringLiteral("%1|%2|%3|%4").arg(QLatin1String(c.name)).arg(w).arg(h).arg(fps);
+    const QString key = QStringLiteral("%1|%2|%3|%4|%5").arg(QLatin1String(c.codec), QLatin1String(c.name)).arg(w).arg(h).arg(fps);
     if (!c.sessionLimited) {
         const auto it = cache.constFind(key);
         if (it != cache.constEnd()) return *it;
@@ -93,7 +97,7 @@ bool works(const Candidate& c, int w, int h, int fps, int kbps) {
     return ok;
 }
 
-const char* const kCodecs[] = {"h264", "h265", "av1", "prores"};
+const char* const kCodecs[] = {"h264", "h265", "av1", "prores", "prores4444"};
 }
 
 QStringList EncoderFactory::codecs() {
@@ -107,10 +111,24 @@ QString EncoderFactory::codecLabel(const QString& codec) {
     if (codec == QLatin1String("h265")) return QStringLiteral("H.265 (HEVC)");
     if (codec == QLatin1String("av1")) return QStringLiteral("AV1");
     if (codec == QLatin1String("prores")) return QStringLiteral("ProRes 422");
+    if (codec == QLatin1String("prores4444")) return QStringLiteral("ProRes 4444");
     return QStringLiteral("H.264");
 }
 
-bool EncoderFactory::fixedBitrate(const QString& codec) { return codec == QLatin1String("prores"); }
+QString EncoderFactory::knownCodec(const QString& codec) {
+    for (const char* known : kCodecs)
+        if (codec == QLatin1String(known)) return codec;
+    return QStringLiteral("h264");
+}
+
+bool EncoderFactory::fixedBitrate(const QString& codec) { return isProres(codec); }
+
+int EncoderFactory::expectedKbps(const QString& codec, int w, int h, int fps, int configuredKbps) {
+    if (!isProres(codec)) return configuredKbps;
+    // bity na piksel zmierzone na obrazie ze szczegolami i ruchem (1080p25: 422 = 188 Mb/s, 4444 = 357 Mb/s)
+    const double bpp = codec == QLatin1String("prores") ? 3.6 : 6.9;
+    return int(bpp * w * h * FrameRate::nominal(fps) / 1000.0);
+}
 
 QStringList EncoderFactory::installed(const QString& codec) {
     QStringList out;
@@ -138,13 +156,13 @@ EncoderFactory::Choice EncoderFactory::pick(const QString& codec, const QString&
 
 bool EncoderFactory::containerAccepts(const QString& container, const QString& codec) {
     if (container == QLatin1String("ts")) return codec == QLatin1String("h264") || codec == QLatin1String("h265");
-    if (container == QLatin1String("mp4")) return codec != QLatin1String("prores");
+    if (container == QLatin1String("mp4")) return !isProres(codec);
     return container == QLatin1String("mkv") || container == QLatin1String("mov");
 }
 
 QString EncoderFactory::containerFor(const QString& container, const QString& codec) {
     if (containerAccepts(container, codec)) return container;
-    return codec == QLatin1String("prores") ? QStringLiteral("mov") : QStringLiteral("mkv");
+    return isProres(codec) ? QStringLiteral("mov") : QStringLiteral("mkv");
 }
 
 const char* EncoderFactory::muxerFor(const QString& container) {

@@ -735,7 +735,9 @@ void Inspector::commitOutput() {
     out.splitSeconds = split > 0 ? int(split) : 0;
     out.splitBytes = split < 0 ? -split : 0;
     const bool dirChanged = out.dir != ch->config().out.dir;
+    const bool to4444 = out.codec == QLatin1String("prores4444") && ch->config().out.codec != out.codec;
     ch->setOutput(out);
+    if (to4444) emit m_mgr->notice(T("ProRes 4444 needs a lot of processor power and disk space: up to about 160 GB per hour for one 1080p25 channel. Make a test recording first."));
     if (dirChanged && QString::fromLatin1(QStorageInfo(DiskMonitor::rootFor(ch->outputDir())).fileSystemType())
                           .compare(QLatin1String("FAT32"), Qt::CaseInsensitive) == 0)
         emit m_mgr->notice(T("This folder is on a FAT32 disk: files are limited to 4 GB — enable auto-split"));
@@ -1015,6 +1017,7 @@ void Inspector::refresh() {
     m_outVideoRate->setEnabled(!ch->copyMode() && !EncoderFactory::fixedBitrate(out.codec));
     m_outAudioRate->setEnabled(!ch->copyMode());
     m_outVideoRate->setToolTip(ch->copyMode() ? T("Set by the source (stream copy)")
+                               : out.codec == QLatin1String("prores4444") ? T("ProRes 4444 has a fixed quality: up to about 160 Mb/s for 720p and 360 Mb/s for 1080p (25 fps)")
                                : EncoderFactory::fixedBitrate(out.codec) ? T("ProRes 422 has a fixed quality: about 60 Mb/s for 720p and 120 Mb/s for 1080p")
                                : QString());
     m_outAudioRate->setToolTip(ch->copyMode() ? T("Set by the source (stream copy)") : QString());

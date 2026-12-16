@@ -185,7 +185,8 @@ sesji (`m_autoNames`). Pierwszy człon to krótka nazwa typu (Screen / Window / 
      `gh release create vx.y <zip> --title "ISO Recorder x.y" --notes-file <notatki>` (notatki = wpis z CHANGELOG);
    - `scripts\package.ps1` → `dist\IsoRecorder\` (poza repo), potem testy na paczce z `-Exe dist\IsoRecorder\IsoRecorder.exe`.
 3. **Commity**: autor `studiokrause <15332134+studiokrause@users.noreply.github.com>`. Wiadomości commitów bez polskich
-   znaków. **Autorzy programu** (README, okno About, notatki wydania): „Studio Krause + Claude Fable 5.2” — **bez adresu
+   znaków. **Autorzy programu** (README, okno About, notatki wydania): „Studio Krause + Claude Fable / Opus / Sonnet”
+   (bez numerów modeli, od 2026‑12‑14) i link https://github.com/studiokrause/iso-recorder — **bez adresu
    e‑mail** (decyzja właściciela z 2026‑11‑11). Prywatnego adresu właściciela nie wpisuj nigdzie i nigdzie nie wysyłaj.
 4. **Jeden język interfejsu naraz.** Każdy nowy napis: klucz po angielsku przez `T("…")` + wiersz w `src/core/Lang.cpp`
    z pięcioma tłumaczeniami. Po dodaniu napisów obejrzyj zrzut w PL i w DE lub FR (dłuższe teksty).
@@ -337,3 +338,15 @@ scripts/                build.ps1, run.ps1, package.ps1
   Bez popupow (decyzja wlasciciela 2026-12-14). Tagi wydan musza miec postac `vX.Y`.
 - Domyslnie zglaszane sa tylko wydania stabilne: pre-release na GitHubie nie zapali kropki.
 - Argumenty: `--update-selftest`, `--update-feed adres`, `--shot-menu plik`, `--shot-about plik`, `--shot-settings plik --tab-updates`.
+
+## 4.3: awaria na malym ekranie, ProRes 4444
+
+- **Awaria przy starcie (0.1 - 4.2)**: `winId()` na poczatku konstruktora `MainWindow` tworzylo okno systemowe; gdy 1600 x 900
+  nie miescilo sie na ekranie (1080p przy skali 125%), resize trafial w `resizeEvent` przed utworzeniem `m_right`. Wywolanie
+  jest teraz na koncu konstruktora. Sprawdzone na loq (paczka 4.2 padala zawsze, z nowym EXE dziala).
+- **ProRes 4444** (`prores4444`, bez alfy): `avenc_prores` z wejsciem `Y444_10LE`. Skalowanie idzie wtedy przez Y410 na karcie
+  albo `Y444_10LE` na procesorze (`Scaler`, `Channel::fullChroma`), a nie przez NV12; zmiana kodeka na 4444 lub z niego
+  restartuje podglad kanalu. Proxy / LT / HQ / XQ pominiete decyzja wlasciciela (2026-12-16): `avenc_prores_ks` nie nadaza.
+- Czas do zapelnienia dysku liczy `EncoderFactory::expectedKbps` (ProRes nie ma ustawianego bitrate).
+- NVENC sprawdzony na RTX 5060 Laptop (2026-12-16): H.264, H.265, AV1, split, pauza, 8 kanalow 1080p25 kazdego kodeka i 12 w H.264.
+- Niesprawdzone: 4444 w programach montazowych, klikniecie wyboru kodeka i linku w About.

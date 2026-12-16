@@ -34,13 +34,13 @@ function Probe([string]$file) {
     $dec = @(cmd /c "ffmpeg -v error -i `"$file`" -fps_mode passthrough -f null - 2>&1" | Where-Object { $_ -notmatch 'non monotonically' }).Count
     [pscustomobject]@{ Codec = ($v -split ',')[0]; Frames = [int]("0" + ($v -split ',')[1]); Audio = $au.Trim(','); DecodeErrors = $dec }
 }
-$ffName = @{ h264 = 'h264'; h265 = 'hevc'; av1 = 'av1'; prores = 'prores' }
+$ffName = @{ h264 = 'h264'; h265 = 'hevc'; av1 = 'av1'; prores = 'prores'; prores4444 = 'prores' }
 $pairs = @(
     @('h264', 'mkv'), @('h264', 'ts'), @('h264', 'mp4'), @('h264', 'mov'),
     @('h265', 'mkv'), @('h265', 'ts'), @('h265', 'mp4'), @('h265', 'mov'),
     @('av1', 'mkv'), @('av1', 'mp4'), @('av1', 'mov'),
-    @('prores', 'mkv'), @('prores', 'mov'))
-if ($Quick) { $pairs = @(@('h264', 'mp4'), @('h265', 'mov'), @('av1', 'mp4'), @('prores', 'mov')) }
+    @('prores', 'mkv'), @('prores', 'mov'), @('prores4444', 'mkv'), @('prores4444', 'mov'))
+if ($Quick) { $pairs = @(@('h264', 'mp4'), @('h265', 'mov'), @('av1', 'mp4'), @('prores', 'mov'), @('prores4444', 'mov')) }
 '--- kodek x kontener (6 s, 720p25)'
 foreach ($pc in $pairs) {
     $codec, $cont = $pc
@@ -56,7 +56,7 @@ foreach ($pc in $pairs) {
 }
 
 '--- split co 3 s i pauza w MP4 (H.265) oraz MOV (ProRes)'
-foreach ($pc in @(@('h265', 'mp4'), @('prores', 'mov'))) {
+foreach ($pc in @(@('h265', 'mp4'), @('prores', 'mov'), @('prores4444', 'mov'))) {
     $codec, $cont = $pc
     $out = Record @('--codec', $codec, '--container', $cont, '--split-every', 3) 10
     $j = Get-ChildItem $out -Filter *.json | Select-Object -First 1 | ForEach-Object { Get-Content $_.FullName -Raw -Encoding utf8 | ConvertFrom-Json }
@@ -77,13 +77,16 @@ $log = Get-Content "$out\log.txt" -Encoding utf8 -ErrorAction SilentlyContinue
 Check 'nagranie trafia do MKV, z komunikatem' ((@(Get-ChildItem $out -Filter *.mkv).Count -eq 1) -and (@($log | Select-String 'cannot hold').Count -eq 1))
 Remove-Item $out -Recurse -Force
 
-'--- ProRes 1080p25 w czasie rzeczywistym (12 s)'
-$out = Record @('--codec', 'prores', '--container', 'mov', '--size', '1920x1080') 12
+foreach ($pr in @(@('prores', 'yuv422p10le'), @('prores4444', 'yuv444p12le'))) {
+"--- $($pr[0]) 1080p25 w czasie rzeczywistym (12 s)"
+$out = Record @('--codec', $pr[0], '--container', 'mov', '--size', '1920x1080') 12
 $j = Get-ChildItem $out -Filter *.json | Select-Object -First 1 | ForEach-Object { Get-Content $_.FullName -Raw -Encoding utf8 | ConvertFrom-Json }
 $p = Probe (Join-Path $out $j.parts[0].file)
 $log = Get-Content "$out\log.txt" -Encoding utf8 -ErrorAction SilentlyContinue
 $mbps = (Get-Item (Join-Path $out $j.parts[0].file)).Length * 8 / 12 / 1e6
-Check 'ProRes 1080p: komplet klatek, bez ostrzezenia o nienadazaniu' ($j.clean -and $p.Frames -ge 296 -and $p.Frames -le 302 -and @($log | Select-String 'cannot keep up').Count -eq 0) ("({0} klatek, {1:N0} Mb/s)" -f $p.Frames, $mbps)
+$pix = cmd /c "ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 `"$(Join-Path $out $j.parts[0].file)`"" | Select-Object -First 1
+Check "$($pr[0]) 1080p: komplet klatek, wlasciwy format, bez ostrzezenia o nienadazaniu" ($j.clean -and $pix.Trim(',') -eq $pr[1] -and $p.Frames -ge 296 -and $p.Frames -le 302 -and @($log | Select-String 'cannot keep up').Count -eq 0) ("({0} klatek, {1}, {2:N0} Mb/s)" -f $p.Frames, $pix, $mbps)
 Remove-Item $out -Recurse -Force
+}
 "Wynik: bledow $errors"
 exit $errors

@@ -1,4 +1,5 @@
 #include "AppSettings.h"
+#include "media/EncoderFactory.h"
 #include "util/FrameRate.h"
 
 #include <QSettings>
@@ -17,7 +18,7 @@ OutputConfig AppSettings::defaultOutput() {
     o.nameTemplate = s.value(QStringLiteral("defaults/nameTemplate")).toString();
     o.encoder = s.value(QStringLiteral("defaults/encoder"), d.encoder).toString();
     const QString codec = s.value(QStringLiteral("defaults/codec")).toString();
-    o.codec = codec == QLatin1String("h265") || codec == QLatin1String("av1") || codec == QLatin1String("prores") ? codec : QStringLiteral("h264");
+    o.codec = EncoderFactory::knownCodec(codec);
     o.videoKbps = qBound(500, s.value(QStringLiteral("defaults/videoKbps"), d.videoKbps).toInt(), 200000);
     o.audioKbps = qBound(64, s.value(QStringLiteral("defaults/audioKbps"), d.audioKbps).toInt(), 512);
     const QString cont = s.value(QStringLiteral("defaults/container")).toString();
